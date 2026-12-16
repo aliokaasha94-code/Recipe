@@ -7,12 +7,65 @@
  * =========================================================================
  */
 
+function unauthorizedResponse() {
+  return ContentService.createTextOutput(JSON.stringify({
+    status: "error",
+    message: "Unauthorized"
+  })).setMimeType(ContentService.MimeType.JSON);
+}
+
+/**
+ * Constant-time string comparison to prevent timing side-channel leaks.
+ */
+function constantTimeEquals(a, b) {
+  if (typeof a !== "string" || typeof b !== "string") {
+    return false;
+  }
+  var maxLen = Math.max(a.length, b.length);
+  var diff = a.length ^ b.length;
+  for (var i = 0; i < maxLen; i++) {
+    var ca = i < a.length ? a.charCodeAt(i) : 0;
+    var cb = i < b.length ? b.charCodeAt(i) : 0;
+    diff |= ca ^ cb;
+  }
+  return diff === 0;
+}
+
+/**
+ * Verifies the caller-provided shared secret against Script Property API_SHARED_SECRET.
+ */
+function isAuthorizedSecret(providedToken) {
+  if (typeof providedToken !== "string" || providedToken.length === 0) {
+    return false;
+  }
+  var expectedSecret = PropertiesService.getScriptProperties().getProperty("API_SHARED_SECRET");
+  if (typeof expectedSecret !== "string" || expectedSecret.length === 0) {
+    return false;
+  }
+  return constantTimeEquals(providedToken, expectedSecret);
+}
+
 function doPost(e) {
   try {
+    var rawBody = e && e.postData && typeof e.postData.contents === "string" ? e.postData.contents : "";
+    var data = {};
+    if (rawBody) {
+      data = JSON.parse(rawBody);
+    }
+
+    var providedToken =
+      (data && typeof data.token === "string" && data.token) ||
+      (data && typeof data.apiSecret === "string" && data.apiSecret) ||
+      (e && e.parameter && typeof e.parameter.token === "string" && e.parameter.token) ||
+      (e && e.parameter && typeof e.parameter.apiSecret === "string" && e.parameter.apiSecret) ||
+      "";
+
+    if (!isAuthorizedSecret(providedToken)) {
+      return unauthorizedResponse();
+    }
+
     var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
     setupSheetHeader(sheet);
-    
-    var data = JSON.parse(e.postData.contents);
     var now = new Date();
     
     // 1. حساب اليوم، التاريخ، الوقت، والشفت بتوقيت مصر (GMT+2)
@@ -102,6 +155,15 @@ function doPost(e) {
  */
 function doGet(e) {
   try {
+    var providedToken =
+      (e && e.parameter && typeof e.parameter.token === "string" && e.parameter.token) ||
+      (e && e.parameter && typeof e.parameter.apiSecret === "string" && e.parameter.apiSecret) ||
+      "";
+
+    if (!isAuthorizedSecret(providedToken)) {
+      return unauthorizedResponse();
+    }
+
     var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
     var lastRow = sheet.getLastRow();
     
