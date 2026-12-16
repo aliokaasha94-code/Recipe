@@ -409,6 +409,12 @@ dialog.security-fullscreen-overlay::backdrop {
 
 /* Tactile Fingerprint Hold-To-Reveal Banner */
 .secret-reveal-touchzone {
+  width: 100%;
+  font-family: inherit;
+  color: inherit;
+  text-align: inherit;
+  appearance: none;
+  -webkit-appearance: none;
   margin: 14px 0 16px;
   background: rgba(212, 175, 55, 0.08);
   border: 1.5px dashed rgba(212, 175, 55, 0.55);
@@ -424,6 +430,12 @@ dialog.security-fullscreen-overlay::backdrop {
   -webkit-tap-highlight-color: transparent;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
+}
+
+.secret-reveal-touchzone:focus-visible {
+  outline: 2px solid #ffd700;
+  outline-offset: 2px;
+  border-color: #ffd700;
 }
 
 .secret-reveal-touchzone:active, .secret-reveal-touchzone.touching {
@@ -575,10 +587,21 @@ dialog.security-fullscreen-overlay::backdrop {
 }
 
 .manager-lock-trigger {
+  background: transparent;
+  border: none;
+  padding: 4px 8px;
+  color: inherit;
+  font: inherit;
+  border-radius: 6px;
   opacity: 0.3;
   transition: opacity 0.2s;
   cursor: pointer;
 }
-.manager-lock-trigger:hover {
+.manager-lock-trigger:hover,
+.manager-lock-trigger:focus-visible {
   opacity: 1;
+}
+.manager-lock-trigger:focus-visible {
+  outline: 2px solid #ffd700;
+  outline-offset: 2px;
 }

@@ -76,7 +76,7 @@
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
           <span>شيت جوجل</span>
         </a>
-        <a href="../1-espresso-station/?qr=espresso" class="dash-btn-stations">
+        <a href="../1-espresso-station/" class="dash-btn-stations">
           <span>الريسيبي ☕</span>
         </a>
         <button class="dash-btn-lock" onclick="window.dashApp.lockDashboard()" title="قفل الشاشة">
@@ -185,7 +185,7 @@
             <span class="station-icon">☕</span>
             <div>
               <h3 class="station-title">محطة الإسبريسو والفلتر</h3>
-              <span class="station-pin-hint">PIN: 1010</span>
+              <span class="station-pin-hint">محمية برمز PIN</span>
             </div>
           </div>
           <span class="station-live-badge pending" id="badge-espresso">بانتظار الفحص</span>
@@ -213,7 +213,7 @@
             <span class="station-icon">🫖</span>
             <div>
               <h3 class="station-title">محطة القهوة التراثية والشاي</h3>
-              <span class="station-pin-hint">PIN: 2020</span>
+              <span class="station-pin-hint">محمية برمز PIN</span>
             </div>
           </div>
           <span class="station-live-badge pending" id="badge-traditional">بانتظار الفحص</span>
@@ -241,7 +241,7 @@
             <span class="station-icon">🍹</span>
             <div>
               <h3 class="station-title">محطة الباك بار والحلويات</h3>
-              <span class="station-pin-hint">PIN: 3030</span>
+              <span class="station-pin-hint">محمية برمز PIN</span>
             </div>
           </div>
           <span class="station-live-badge pending" id="badge-backbar">بانتظار الفحص</span>
@@ -280,7 +280,7 @@
           <button class="date-tab-btn" onclick="window.dashApp.setDateFilter('today', this)">اليوم</button>
           <button class="date-tab-btn" onclick="window.dashApp.setDateFilter('yesterday', this)">أمس</button>
           <div class="custom-date-wrap">
-            <span>📅 تاريخ معين:</span>
+            <label for="filter-custom-date">📅 تاريخ معين:</label>
             <input type="date" id="filter-custom-date" class="dash-date-picker" onchange="window.dashApp.onCustomDateChange(this.value)">
           </div>
         </div>
@@ -289,7 +289,7 @@
       <!-- Simplified Filters Toolbar (Compact & Side-by-Side) -->
       <div class="feed-filters-toolbar">
         <div class="filter-field">
-          <label class="filter-label">المحطة:</label>
+          <label class="filter-label" for="filter-station">المحطة:</label>
           <select id="filter-station" class="dash-select" onchange="window.dashApp.renderFeed()">
             <option value="all">كافة المحطات</option>
             <option value="espresso">محطة الإسبريسو والفلتر</option>
@@ -299,7 +299,7 @@
         </div>
 
         <div class="filter-field">
-          <label class="filter-label">الشيفت:</label>
+          <label class="filter-label" for="filter-shift">الشيفت:</label>
           <select id="filter-shift" class="dash-select" onchange="window.dashApp.renderFeed()">
             <option value="all">كافة الشيفتات</option>
             <option value="shift1">الشيفت الأول: صباحي ☀️ (8ص - 5م)</option>
@@ -309,7 +309,7 @@
         </div>
 
         <div class="filter-field search-field">
-          <label class="filter-label">بحث سريع:</label>
+          <label class="filter-label" for="filter-search">بحث سريع:</label>
           <input type="text" id="filter-search" class="dash-search-input" placeholder="اسم الباريستا..." oninput="window.dashApp.renderFeed()">
         </div>
       </div>
