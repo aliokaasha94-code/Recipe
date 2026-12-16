@@ -326,6 +326,12 @@ body {
 
 /* Drink Landscape Card */
 .drink-landscape-card {
+  width: 100%;
+  font-family: inherit;
+  color: inherit;
+  text-align: start;
+  appearance: none;
+  -webkit-appearance: none;
   background: #08080a;
   border: 1.5px solid var(--border-gold);
   border-radius: 16px;
@@ -339,6 +345,12 @@ body {
   position: relative;
   overflow: hidden;
   text-decoration: none;
+}
+
+.drink-landscape-card:focus-visible {
+  outline: 2px solid var(--gold-bright, #ffd700);
+  outline-offset: 2px;
+  border-color: var(--gold-bright);
 }
 
 .drink-landscape-card:active {
