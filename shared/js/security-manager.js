@@ -43,7 +43,39 @@
       this.watermarkInterval = null;
       this.deviceId = this.getOrCreateDeviceId();
       this.isGpsVerified = false;
+      this.fieldSeq = 0;
       this.init();
+    }
+
+    nextFieldId(prefix) {
+      this.fieldSeq += 1;
+      return `${prefix}-${this.fieldSeq}`;
+    }
+
+    buildSettingsField({
+      id,
+      prefix = 'mgr-field',
+      label,
+      labelStyle = '',
+      type = 'text',
+      maxlength,
+      className = 'checklist-inspector-input',
+      style = '',
+      placeholder = '',
+      value = ''
+    }) {
+      const fieldId = id || this.nextFieldId(prefix);
+      const safeVal = String(value ?? '').replace(/"/g, '&quot;');
+      const maxLenAttr = maxlength ? ` maxlength="${maxlength}"` : '';
+      const placeholderAttr = placeholder ? ` placeholder="${placeholder}"` : '';
+      const labelStyleAttr = labelStyle ? ` style="${labelStyle}"` : '';
+      const inputStyleAttr = style ? ` style="${style}"` : '';
+      return `
+        <div>
+          <label for="${fieldId}"${labelStyleAttr}>${label}</label>
+          <input id="${fieldId}" type="${type}"${maxLenAttr} class="${className}"${inputStyleAttr}${placeholderAttr} value="${safeVal}">
+        </div>
+      `;
     }
 
     detectStationId() {
@@ -259,28 +291,24 @@
                 <div style="background:#0c0f17; border:1px solid var(--border-gold); border-radius:12px; padding:12px;">
                   <strong style="color:var(--gold-bright); display:block; margin-bottom:8px;">🔑 باسووردات المحطات:</strong>
                   <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; font-size:0.78rem;">
-                    <div>
-                      <label>الإسبريسو:</label>
-                      <input id="mgr-pin-esp" type="password" maxlength="6" class="checklist-inspector-input" style="padding:6px; margin:2px 0 0;" value="${this.config.pins.espresso}">
-                    </div>
-                    <div>
-                      <label>التراثي:</label>
-                      <input id="mgr-pin-trad" type="password" maxlength="6" class="checklist-inspector-input" style="padding:6px; margin:2px 0 0;" value="${this.config.pins.traditional}">
-                    </div>
-                    <div>
-                      <label>الباك بار:</label>
-                      <input id="mgr-pin-back" type="password" maxlength="6" class="checklist-inspector-input" style="padding:6px; margin:2px 0 0;" value="${this.config.pins.backbar}">
-                    </div>
-                    <div>
-                      <label>الماستر العام:</label>
-                      <input id="mgr-pin-mst" type="password" maxlength="6" class="checklist-inspector-input" style="padding:6px; margin:2px 0 0;" value="${this.config.pins.master}">
-                    </div>
+                    ${this.buildSettingsField({ id: 'mgr-pin-esp', prefix: 'mgr-pin', label: 'الإسبريسو:', type: 'password', maxlength: 6, style: 'padding:6px; margin:2px 0 0;', value: this.config.pins.espresso })}
+                    ${this.buildSettingsField({ id: 'mgr-pin-trad', prefix: 'mgr-pin', label: 'التراثي:', type: 'password', maxlength: 6, style: 'padding:6px; margin:2px 0 0;', value: this.config.pins.traditional })}
+                    ${this.buildSettingsField({ id: 'mgr-pin-back', prefix: 'mgr-pin', label: 'الباك بار:', type: 'password', maxlength: 6, style: 'padding:6px; margin:2px 0 0;', value: this.config.pins.backbar })}
+                    ${this.buildSettingsField({ id: 'mgr-pin-mst', prefix: 'mgr-pin', label: 'الماستر العام:', type: 'password', maxlength: 6, style: 'padding:6px; margin:2px 0 0;', value: this.config.pins.master })}
                   </div>
                 </div>
 
                 <div style="background:#0c0f17; border:1px solid var(--border-gold); border-radius:12px; padding:12px;">
-                  <strong style="color:var(--gold-bright); display:block; margin-bottom:6px;">📊 رابط Google Sheets Webhook:</strong>
-                  <input id="mgr-sheets-url" type="text" class="checklist-inspector-input" style="margin-bottom:4px; font-family:monospace; font-size:0.75rem;" placeholder="https://script.google.com/macros/s/.../exec" value="${this.config.sheetsWebhook || ''}">
+                  ${this.buildSettingsField({
+                    id: 'mgr-sheets-url',
+                    prefix: 'mgr-sheets',
+                    label: '📊 رابط Google Sheets Webhook:',
+                    labelStyle: 'color:var(--gold-bright); font-weight:700; display:block; margin-bottom:6px;',
+                    type: 'text',
+                    style: 'margin-bottom:4px; font-family:monospace; font-size:0.75rem;',
+                    placeholder: 'https://script.google.com/macros/s/.../exec',
+                    value: this.config.sheetsWebhook || ''
+                  })}
                 </div>
 
                 <button class="btn-security-action" onclick="window.EmadSecurity.saveManagerSettings()">
