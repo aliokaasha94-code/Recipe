@@ -265,7 +265,6 @@
                     يتم حفظ وإدارة رموز الدخول السرية (PINs) ورابط Google Apps Script بشكل مشفر حصرياً داخل متغيرات البيئة الآمنة على Cloudflare Pages Functions، ولا يتم تخزينها في المتصفح.
                   </p>
                 </div>
-
                 <a href="../manager-dashboard/" class="btn-security-action" style="text-decoration:none; background:linear-gradient(135deg, #d4af37 0%, #b89628 100%); color:#000; font-weight:800; font-size:0.86rem; margin-top:6px;">
                   📊 فتح لوحة تحكم ومتابعة العمليات (Manager Dashboard)
                 </a>

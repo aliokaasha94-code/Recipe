@@ -280,7 +280,7 @@
           <button class="date-tab-btn" onclick="window.dashApp.setDateFilter('today', this)">اليوم</button>
           <button class="date-tab-btn" onclick="window.dashApp.setDateFilter('yesterday', this)">أمس</button>
           <div class="custom-date-wrap">
-            <span>📅 تاريخ معين:</span>
+            <label for="filter-custom-date">📅 تاريخ معين:</label>
             <input type="date" id="filter-custom-date" class="dash-date-picker" onchange="window.dashApp.onCustomDateChange(this.value)">
           </div>
         </div>
@@ -289,7 +289,7 @@
       <!-- Simplified Filters Toolbar (Compact & Side-by-Side) -->
       <div class="feed-filters-toolbar">
         <div class="filter-field">
-          <label class="filter-label">المحطة:</label>
+          <label class="filter-label" for="filter-station">المحطة:</label>
           <select id="filter-station" class="dash-select" onchange="window.dashApp.renderFeed()">
             <option value="all">كافة المحطات</option>
             <option value="espresso">محطة الإسبريسو والفلتر</option>
@@ -299,7 +299,7 @@
         </div>
 
         <div class="filter-field">
-          <label class="filter-label">الشيفت:</label>
+          <label class="filter-label" for="filter-shift">الشيفت:</label>
           <select id="filter-shift" class="dash-select" onchange="window.dashApp.renderFeed()">
             <option value="all">كافة الشيفتات</option>
             <option value="shift1">الشيفت الأول: صباحي ☀️ (8ص - 5م)</option>
@@ -309,7 +309,7 @@
         </div>
 
         <div class="filter-field search-field">
-          <label class="filter-label">بحث سريع:</label>
+          <label class="filter-label" for="filter-search">بحث سريع:</label>
           <input type="text" id="filter-search" class="dash-search-input" placeholder="اسم الباريستا..." oninput="window.dashApp.renderFeed()">
         </div>
       </div>
