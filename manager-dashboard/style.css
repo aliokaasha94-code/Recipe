@@ -991,3 +991,15 @@ dialog.dash-fullscreen-lock::backdrop {
     width: 100%;
   }
 }
+
+/* Prevent iOS Safari auto-zoom on form controls on mobile viewports */
+@media (max-width: 767px) {
+  input,
+  select,
+  textarea,
+  .dash-date-picker,
+  .dash-select,
+  .dash-search-input {
+    font-size: max(16px, 1rem);
+  }
+}

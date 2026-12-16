@@ -45,7 +45,7 @@ function startStaticServer(dir) {
 
 async function runAxe(page, label) {
   const results = await new AxeBuilder({ page })
-    .withRules(['label', 'select-name', 'form-field-multiple-labels', 'aria-input-field-name'])
+    .withRules(['label', 'select-name', 'form-field-multiple-labels', 'aria-input-field-name', 'meta-viewport'])
     .analyze();
   if (results.violations.length > 0) {
     console.error(`[FAIL] ${label} had ${results.violations.length} axe violation(s):`);
