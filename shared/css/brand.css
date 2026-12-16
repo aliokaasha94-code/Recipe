@@ -1093,3 +1093,12 @@ dialog.modal-overlay[open] {
   object-fit: contain;
   margin-bottom: 8px;
 }
+
+/* Prevent iOS Safari auto-zoom on form controls on mobile viewports */
+@media (max-width: 767px) {
+  input,
+  select,
+  textarea {
+    font-size: max(16px, 1rem);
+  }
+}
