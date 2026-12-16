@@ -543,14 +543,23 @@
         return;
       }
 
+      const escapeHtml = (val) =>
+        String(val ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+
       container.innerHTML = this.filteredRecords.map((r, idx) => {
         const rawSummary = r.summary || 'تم فحص واعتماد كافة بنود النظافة والمعايرة بنسبة 100%.';
-        const summaryText = this.toEnglishDigits(rawSummary);
-        const dayClean = this.toEnglishDigits(r.day || '');
-        const dateClean = this.toEnglishDigits(r.date || '');
-        const timeClean = this.toEnglishDigits(r.time || '');
-        const stationClean = this.toEnglishDigits(r.station);
-        const shiftClean = this.toEnglishDigits(r.shift || 'شفت معتمد');
+        const summaryText = escapeHtml(this.toEnglishDigits(rawSummary));
+        const dayClean = escapeHtml(this.toEnglishDigits(r.day || ''));
+        const dateClean = escapeHtml(this.toEnglishDigits(r.date || ''));
+        const timeClean = escapeHtml(this.toEnglishDigits(r.time || ''));
+        const stationClean = escapeHtml(this.toEnglishDigits(r.station));
+        const shiftClean = escapeHtml(this.toEnglishDigits(r.shift || 'شفت معتمد'));
+        const inspectorClean = escapeHtml(r.inspector || '');
 
         return `
           <div class="dash-log-card">
@@ -561,7 +570,7 @@
               </div>
               <div class="log-meta-right">
                 <span class="log-time-pill"><bdi>🗓️ ${dayClean}</bdi> <span class="en-num">${dateClean}</span> • <span class="en-num">${timeClean}</span></span>
-                <span class="log-inspector-pill">👤 ${r.inspector}</span>
+                <span class="log-inspector-pill">👤 ${inspectorClean}</span>
                 <span class="log-status-badge">100% معتمد ✓</span>
               </div>
             </div>
