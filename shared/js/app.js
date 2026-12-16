@@ -377,7 +377,7 @@ class StationApp {
     }
 
     return `
-      <div class="drink-landscape-card" onclick="window.app.openRecipeDetail('${item.id}')">
+      <button type="button" class="drink-landscape-card" onclick="window.app.openRecipeDetail('${item.id}')">
         <div class="landscape-art-wrap">
           ${svgIllustration}
         </div>
@@ -393,7 +393,7 @@ class StationApp {
             </div>
           </div>
         </div>
-      </div>
+      </button>
     `;
   }
 

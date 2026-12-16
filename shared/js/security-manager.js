@@ -637,12 +637,14 @@
       if (!sheetBody || sheetBody.dataset.armorAttached === 'true') return;
       sheetBody.dataset.armorAttached = 'true';
 
-      // 1. Create Hold-to-Reveal Touchzone Banner
-      const touchzone = document.createElement('div');
+      // 1. Create Hold-to-Reveal / Keyboard-Toggle Touchzone Button
+      const touchzone = document.createElement('button');
+      touchzone.type = 'button';
       touchzone.className = 'secret-reveal-touchzone';
       touchzone.id = 'secret-reveal-touchzone';
+      touchzone.setAttribute('aria-pressed', 'false');
       touchzone.innerHTML = `
-        <div class="fingerprint-icon-wrap">
+        <div class="fingerprint-icon-wrap" aria-hidden="true">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <path d="M12 2a10 10 0 0 0-10 10c0 4.4 2.9 8.2 7 9.5"/>
             <path d="M12 6a6 6 0 0 0-6 6c0 2.2 1.2 4.1 3 5.1"/>
@@ -658,6 +660,10 @@
       // 2. Wrap all sensitive section blocks in .secret-vault-spec-wrapper
       const sections = sheetBody.querySelectorAll('.sop-section-block');
       if (sections.length > 0) {
+        if (typeof this._cleanupRevealListeners === 'function') {
+          this._cleanupRevealListeners();
+        }
+
         const wrapper = document.createElement('div');
         wrapper.className = 'secret-vault-spec-wrapper';
         wrapper.id = 'secret-vault-spec-wrapper';
@@ -678,35 +684,87 @@
         }
         sheetBody.appendChild(wrapper);
 
-        // 3. Attach Tactile Touch & Hold Events
-        const startReveal = (e) => {
+        // 3. Attach Tactile Touch/Mouse Hold + Keyboard/Click Toggle Events
+        let pointerHoldActive = false;
+        let suppressNextClick = false;
+
+        const startReveal = (e, fromToggle = false) => {
           // If multi-touch detected (e.g. 3-finger screenshot gesture), instant blackout!
-          if (e.touches && e.touches.length > 1) {
+          if (e && e.touches && e.touches.length > 1) {
             this.blurAllRevealedSpecs();
             this.triggerCurtainFlash(true);
             return;
           }
           wrapper.classList.add('revealed');
           touchzone.classList.add('touching');
+          touchzone.setAttribute('aria-pressed', 'true');
           const title = touchzone.querySelector('.reveal-title');
-          if (title) title.innerText = '🔓 جاري عرض المعايير (ارفع يدك للإغلاق الفوري)';
+          if (title) {
+            title.innerText = fromToggle
+              ? '🔓 جاري عرض المعايير (اضغط مرة أخرى أو Escape للإغلاق)'
+              : '🔓 جاري عرض المعايير (ارفع يدك للإغلاق الفوري)';
+          }
         };
 
         const stopReveal = () => {
           wrapper.classList.remove('revealed');
           touchzone.classList.remove('touching');
+          touchzone.setAttribute('aria-pressed', 'false');
           const title = touchzone.querySelector('.reveal-title');
           if (title) title.innerText = '🔒 معايير الجرامات والتحضير مشفرة أمنياً';
         };
 
+        const handlePointerStart = (e) => {
+          pointerHoldActive = true;
+          startReveal(e, false);
+        };
+
+        const handlePointerEnd = () => {
+          if (!pointerHoldActive) return;
+          pointerHoldActive = false;
+          suppressNextClick = true;
+          stopReveal();
+          setTimeout(() => {
+            suppressNextClick = false;
+          }, 0);
+        };
+
+        const handleToggleClick = (e) => {
+          if (suppressNextClick) {
+            suppressNextClick = false;
+            return;
+          }
+          if (wrapper.classList.contains('revealed')) {
+            stopReveal();
+          } else {
+            startReveal(e, true);
+          }
+        };
+
+        const handleKeydown = (e) => {
+          if (e.key === 'Escape' && wrapper.classList.contains('revealed')) {
+            e.preventDefault();
+            e.stopPropagation();
+            stopReveal();
+          }
+        };
+
         // Touch & Hold on touchzone or wrapper
         [touchzone, wrapper].forEach(el => {
-          el.addEventListener('touchstart', startReveal, { passive: true });
-          el.addEventListener('touchend', stopReveal, { passive: true });
-          el.addEventListener('touchcancel', stopReveal, { passive: true });
-          el.addEventListener('mousedown', startReveal);
+          el.addEventListener('touchstart', handlePointerStart, { passive: true });
+          el.addEventListener('touchend', handlePointerEnd, { passive: true });
+          el.addEventListener('touchcancel', handlePointerEnd, { passive: true });
+          el.addEventListener('mousedown', handlePointerStart);
         });
-        window.addEventListener('mouseup', stopReveal);
+        touchzone.addEventListener('click', handleToggleClick);
+        touchzone.addEventListener('keydown', handleKeydown);
+        window.addEventListener('mouseup', handlePointerEnd);
+        document.addEventListener('keydown', handleKeydown);
+
+        this._cleanupRevealListeners = () => {
+          window.removeEventListener('mouseup', handlePointerEnd);
+          document.removeEventListener('keydown', handleKeydown);
+        };
       }
     }
 
@@ -716,6 +774,7 @@
       if (wrapper) wrapper.classList.remove('revealed');
       if (touchzone) {
         touchzone.classList.remove('touching');
+        touchzone.setAttribute('aria-pressed', 'false');
         const title = touchzone.querySelector('.reveal-title');
         if (title) title.innerText = '🔒 معايير الجرامات والتحضير مشفرة أمنياً';
       }
