@@ -38,6 +38,21 @@
     // --- 1. Server-Enforced Manager Authentication ---
     async initAuth() {
       const lockOverlay = document.getElementById('dashboard-lock-overlay');
+      if (lockOverlay) {
+        lockOverlay.addEventListener('cancel', (e) => e.preventDefault());
+        lockOverlay.addEventListener('keydown', (e) => {
+          if (e.key >= '0' && e.key <= '9') {
+            e.preventDefault();
+            this.enterDigit(e.key);
+          } else if (e.key === 'Backspace') {
+            e.preventDefault();
+            this.deleteDigit();
+          } else if (e.key === 'Delete') {
+            e.preventDefault();
+            this.clearPin();
+          }
+        });
+      }
       try {
         const resp = await fetch(AUTH_LOGIN_ENDPOINT, {
           method: 'GET',
@@ -47,7 +62,10 @@
         if (resp.ok) {
           const data = await resp.json();
           if (data && data.authenticated && data.role === 'manager') {
-            if (lockOverlay) lockOverlay.classList.remove('active');
+            if (lockOverlay) {
+              lockOverlay.classList.remove('active');
+              if (typeof lockOverlay.close === 'function' && lockOverlay.open) lockOverlay.close();
+            }
             this.loadDashboardData();
             return;
           }
@@ -55,7 +73,10 @@
       } catch (err) {
         console.warn('Unable to verify manager session:', err);
       }
-      if (lockOverlay) lockOverlay.classList.add('active');
+      if (lockOverlay) {
+        lockOverlay.classList.add('active');
+        if (typeof lockOverlay.showModal === 'function' && !lockOverlay.open) lockOverlay.showModal();
+      }
     }
 
     async enterDigit(digit) {
@@ -79,7 +100,10 @@
 
           if (resp.ok) {
             const lockOverlay = document.getElementById('dashboard-lock-overlay');
-            if (lockOverlay) lockOverlay.classList.remove('active');
+            if (lockOverlay) {
+              lockOverlay.classList.remove('active');
+              if (typeof lockOverlay.close === 'function' && lockOverlay.open) lockOverlay.close();
+            }
             this.currentPin = '';
             this.updatePinDots();
             this.loadDashboardData();
@@ -142,7 +166,10 @@
       this.records = [];
       this.filteredRecords = [];
       const lockOverlay = document.getElementById('dashboard-lock-overlay');
-      if (lockOverlay) lockOverlay.classList.add('active');
+      if (lockOverlay) {
+        lockOverlay.classList.add('active');
+        if (typeof lockOverlay.showModal === 'function' && !lockOverlay.open) lockOverlay.showModal();
+      }
       this.clearPin();
     }
 

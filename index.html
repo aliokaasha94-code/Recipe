@@ -367,11 +367,11 @@
   </section>
 
   <!-- Single QR Modal -->
-  <div class="modal-overlay" id="qr-modal" onclick="if(event.target===this) closeQrModal()">
+  <dialog class="modal-overlay" id="qr-modal" aria-labelledby="qr-modal-title" onclick="if(event.target===this) closeQrModal()">
     <div class="modal-content" style="max-width:440px; text-align:center;">
       <div class="modal-header">
         <h3 class="modal-title" id="qr-modal-title">كود QR للمحطة</h3>
-        <button class="modal-close" onclick="closeQrModal()" title="إغلاق" aria-label="إغلاق">&times;</button>
+        <button type="button" class="modal-close" onclick="closeQrModal()" title="إغلاق" aria-label="إغلاق">&times;</button>
       </div>
       <div style="padding:15px;">
         <div class="qr-canvas-holder" id="qr-canvas-holder"></div>
@@ -383,22 +383,22 @@
           <a id="qr-download-btn" download="emad-station-qr.png" class="hub-btn-primary" style="display:inline-flex; font-size:0.85rem; padding:10px 20px;">
             تحميل الصورة للطباعة
           </a>
-          <button onclick="closeQrModal()" style="display:inline-flex; align-items:center; justify-content:center; padding:10px 20px; background:rgba(255,255,255,0.08); border:1px solid var(--border-gold); color:#ffffff; font-weight:700; font-family:var(--font-arabic); font-size:0.85rem; border-radius:var(--radius-md); cursor:pointer; transition:all 0.2s ease;">
+          <button type="button" onclick="closeQrModal()" style="display:inline-flex; align-items:center; justify-content:center; padding:10px 20px; background:rgba(255,255,255,0.08); border:1px solid var(--border-gold); color:#ffffff; font-weight:700; font-family:var(--font-arabic); font-size:0.85rem; border-radius:var(--radius-md); cursor:pointer; transition:all 0.2s ease;">
             إغلاق
           </button>
         </div>
       </div>
     </div>
-  </div>
+  </dialog>
 
   <!-- Full Print Sheet Modal -->
-  <div class="modal-overlay" id="print-modal" onclick="if(event.target===this) closePrintModal()">
+  <dialog class="modal-overlay" id="print-modal" aria-labelledby="print-modal-title" onclick="if(event.target===this) closePrintModal()">
     <div class="modal-content" style="max-width:760px;">
       <div class="modal-header">
         <div style="display:flex; align-items:center; gap:8px;">
-          <h3 class="modal-title" style="margin:0;">شيت طباعة استيكرات المحطات الثلاث</h3>
+          <h3 id="print-modal-title" class="modal-title" style="margin:0;">شيت طباعة استيكرات المحطات الثلاث</h3>
         </div>
-        <button class="modal-close" onclick="closePrintModal()" title="إغلاق النافذة (Esc)" aria-label="إغلاق النافذة">&times;</button>
+        <button type="button" class="modal-close" onclick="closePrintModal()" title="إغلاق النافذة (Esc)" aria-label="إغلاق النافذة">&times;</button>
       </div>
       <p style="font-size:0.82rem; color:var(--text-secondary); margin-bottom:16px;">
         أبعاد مجهزة للقص ولصقها على ستاندات الأكريليك الخاصة بمحطات كافيه ومحمصة عماد أفندي:
@@ -407,15 +407,15 @@
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:16px; text-align:center;" id="print-sheet-grid"></div>
 
       <div style="margin-top:24px; display:flex; gap:12px; justify-content:center; flex-wrap:wrap; align-items:center;">
-        <button onclick="window.print()" class="hub-btn-primary" style="display:inline-flex; padding:12px 28px;">
+        <button type="button" onclick="window.print()" class="hub-btn-primary" style="display:inline-flex; padding:12px 28px;">
           <span>إرسال لأمر الطباعة الآن (Print)</span>
         </button>
-        <button onclick="closePrintModal()" style="display:inline-flex; align-items:center; justify-content:center; padding:12px 24px; background:rgba(255,255,255,0.06); border:1px solid var(--border-gold); color:#ffffff; font-weight:800; font-family:var(--font-arabic); font-size:0.9rem; border-radius:var(--radius-md); cursor:pointer; transition:all 0.2s ease;">
+        <button type="button" onclick="closePrintModal()" style="display:inline-flex; align-items:center; justify-content:center; padding:12px 24px; background:rgba(255,255,255,0.06); border:1px solid var(--border-gold); color:#ffffff; font-weight:800; font-family:var(--font-arabic); font-size:0.9rem; border-radius:var(--radius-md); cursor:pointer; transition:all 0.2s ease;">
           <span>إغلاق النافذة ✕</span>
         </button>
       </div>
     </div>
-  </div>
+  </dialog>
 
   <!-- Footer -->
   <footer class="brand-footer">
@@ -503,10 +503,15 @@
       dlBtn.download = `station_label_${stationId}.png`;
 
       modal.classList.add('open');
+      if (typeof modal.showModal === 'function' && !modal.open) modal.showModal();
     }
 
     function closeQrModal() {
-      document.getElementById('qr-modal').classList.remove('open');
+      const modal = document.getElementById('qr-modal');
+      if (modal) {
+        modal.classList.remove('open');
+        if (typeof modal.close === 'function' && modal.open) modal.close();
+      }
     }
 
     function openPrintModal() {
@@ -532,17 +537,21 @@
       });
 
       modal.classList.add('open');
+      if (typeof modal.showModal === 'function' && !modal.open) modal.showModal();
     }
 
     function closePrintModal() {
-      document.getElementById('print-modal').classList.remove('open');
+      const modal = document.getElementById('print-modal');
+      if (modal) {
+        modal.classList.remove('open');
+        if (typeof modal.close === 'function' && modal.open) modal.close();
+      }
     }
 
-    // Keyboard support (Escape key to dismiss active modals)
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        closePrintModal();
-        closeQrModal();
+    ['qr-modal', 'print-modal'].forEach(id => {
+      const dlg = document.getElementById(id);
+      if (dlg) {
+        dlg.addEventListener('close', () => dlg.classList.remove('open'));
       }
     });
   </script>

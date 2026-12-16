@@ -417,6 +417,7 @@ class StationApp {
 
     this.renderDetailModalContent();
     modal.classList.add('open');
+    if (typeof modal.showModal === 'function' && !modal.open) modal.showModal();
     document.body.classList.add('modal-open');
     document.body.style.overflow = 'hidden';
 
@@ -634,6 +635,7 @@ class StationApp {
     if (modal) {
       modal.classList.remove('open');
       modal.style.background = '';
+      if (typeof modal.close === 'function' && modal.open) modal.close();
     }
     document.body.classList.remove('modal-open');
     document.body.style.overflow = '';
@@ -811,19 +813,23 @@ class StationApp {
       }
     });
 
-    // Keyboard ESC key
-    window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        const detailModal = document.getElementById('recipe-detail-modal');
-        if (detailModal && detailModal.classList.contains('open')) {
+    // Native dialog close cleanup (e.g. Escape key dismissal)
+    const detailModalEl = document.getElementById('recipe-detail-modal');
+    if (detailModalEl) {
+      detailModalEl.addEventListener('close', () => {
+        if (detailModalEl.classList.contains('open')) {
           this.closeRecipeDetail(true);
         }
-        const checkModal = document.getElementById('checklist-modal');
-        if (checkModal && checkModal.classList.contains('open')) {
+      });
+    }
+    const checkModalEl = document.getElementById('checklist-modal');
+    if (checkModalEl) {
+      checkModalEl.addEventListener('close', () => {
+        if (checkModalEl.classList.contains('open')) {
           closeChecklistModal(true);
         }
-      }
-    });
+      });
+    }
 
     // Mobile Swipe-down Gesture to Dismiss
     this.setupSheetGestures();
@@ -984,6 +990,7 @@ function openChecklistModal() {
       inspectorInput.value = localStorage.getItem('emad_last_inspector') || '';
     }
     modal.classList.add('open');
+    if (typeof modal.showModal === 'function' && !modal.open) modal.showModal();
     document.body.classList.add('modal-open');
     document.body.style.overflow = 'hidden';
     if (!history.state || !history.state.sopModalOpen) {
@@ -996,6 +1003,7 @@ function closeChecklistModal(popHistory = true) {
   const modal = document.getElementById('checklist-modal');
   if (modal) {
     modal.classList.remove('open');
+    if (typeof modal.close === 'function' && modal.open) modal.close();
     document.body.classList.remove('modal-open');
     document.body.style.overflow = '';
   }

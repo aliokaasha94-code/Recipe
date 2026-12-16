@@ -53,6 +53,13 @@ body {
   height: 100vh;
   background: radial-gradient(circle at center, #0e121c 0%, #030406 100%);
   z-index: 999999;
+  width: 100vw;
+  max-width: 100vw;
+  height: 100vh;
+  max-height: 100vh;
+  margin: 0;
+  border: none;
+  color: inherit;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -64,9 +71,21 @@ body {
   -webkit-backdrop-filter: blur(25px);
 }
 
+dialog.dash-fullscreen-lock:not([open]) {
+  display: none;
+}
+
+dialog.dash-fullscreen-lock[open],
 .dash-fullscreen-lock.active {
+  display: flex;
   opacity: 1;
   visibility: visible;
+}
+
+dialog.dash-fullscreen-lock::backdrop {
+  background: radial-gradient(circle at center, #0f121a 0%, #030406 100%);
+  backdrop-filter: blur(25px);
+  -webkit-backdrop-filter: blur(25px);
 }
 
 .dash-lock-box {

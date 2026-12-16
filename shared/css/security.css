@@ -117,7 +117,12 @@ button, a, input, .card, .drink-card, .btn-detail-view, .menu-cat-pill, .sop-ste
   top: 0;
   left: 0;
   width: 100vw;
+  max-width: 100vw;
   height: 100vh;
+  max-height: 100vh;
+  margin: 0;
+  border: none;
+  color: inherit;
   background: radial-gradient(circle at center, #0f121a 0%, #030406 100%);
   z-index: 2147483640;
   display: flex;
@@ -134,9 +139,21 @@ button, a, input, .card, .drink-card, .btn-detail-view, .menu-cat-pill, .sop-ste
   transition: opacity 0.3s ease, visibility 0.3s ease;
 }
 
+dialog.security-fullscreen-overlay:not([open]) {
+  display: none;
+}
+
+dialog.security-fullscreen-overlay[open],
 .security-fullscreen-overlay.active {
+  display: flex;
   opacity: 1;
   visibility: visible;
+}
+
+dialog.security-fullscreen-overlay::backdrop {
+  background: radial-gradient(circle at center, #0f121a 0%, #030406 100%);
+  backdrop-filter: blur(25px);
+  -webkit-backdrop-filter: blur(25px);
 }
 
 .security-card-box {

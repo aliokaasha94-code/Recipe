@@ -149,72 +149,72 @@
         container.id = 'security-overlays-container';
         container.innerHTML = `
           <!-- A. QR LOCK OVERLAY -->
-          <div id="qr-lock-overlay" class="security-fullscreen-overlay">
+          <dialog id="qr-lock-overlay" class="security-fullscreen-overlay" aria-labelledby="qr-lock-title" data-mandatory-gate="true">
             <div class="security-card-box">
               <img src="assets/emad-logo.png" alt="عماد أفندي" class="security-brand-logo" onerror="this.style.display='none'">
-              <div class="security-badge-icon">
+              <div class="security-badge-icon" aria-hidden="true">
                 <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M10 3v4"/><path d="M14 10h4"/><path d="M3 10h4"/><path d="M10 14v4"/><path d="M10 10h4"/></svg>
               </div>
-              <h3 class="security-card-title">الدخول مقيد بكود QR المحطة</h3>
+              <h3 id="qr-lock-title" class="security-card-title">الدخول مقيد بكود QR المحطة</h3>
               <p class="security-card-desc">
                 للحفاظ على سرية الريسيبي ومعايير التشغيل، يُسمح بالوصول حصرياً عبر مسح رمز الـ QR المطبوع على بار المحطة داخل الفرع.
               </p>
-              <button class="btn-security-action" onclick="window.EmadSecurity.scanQrCameraPrompt()">
+              <button type="button" class="btn-security-action" onclick="window.EmadSecurity.scanQrCameraPrompt()">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
                 <span>مسح كود QR من الكاميرا</span>
               </button>
-              <button class="btn-security-action" style="margin-top:10px; background:transparent; border:1px solid rgba(212,175,55,0.4); color:var(--gold-bright); font-size:0.78rem;" onclick="window.EmadSecurity.promptMasterOverride()">
+              <button type="button" class="btn-security-action" style="margin-top:10px; background:transparent; border:1px solid rgba(212,175,55,0.4); color:var(--gold-bright); font-size:0.78rem;" onclick="window.EmadSecurity.promptMasterOverride()">
                 <span>🔑 دخول الإدارة برمز الماستر (Master PIN)</span>
               </button>
             </div>
-          </div>
+          </dialog>
 
           <!-- B. GPS SCANNING OVERLAY (Radar Pulse) -->
-          <div id="gps-checking-overlay" class="security-fullscreen-overlay">
+          <dialog id="gps-checking-overlay" class="security-fullscreen-overlay" aria-labelledby="gps-checking-title" data-mandatory-gate="true">
             <div class="security-card-box">
               <img src="assets/emad-logo.png" alt="عماد أفندي" class="security-brand-logo" onerror="this.style.display='none'">
-              <div class="radar-pulse-wrap">
+              <div class="radar-pulse-wrap" aria-hidden="true">
                 <div class="radar-ring"></div>
                 <div class="radar-ring"></div>
                 <div class="radar-center-dot"></div>
               </div>
-              <h3 class="security-card-title">فحص التواجد الجغرافي</h3>
+              <h3 id="gps-checking-title" class="security-card-title">فحص التواجد الجغرافي</h3>
               <p class="security-card-desc">
                 جاري التحقق من التواجد الجغرافي داخل فرع عماد أفندي عبر الأقمار الصناعية (GPS)...
               </p>
               <div style="font-size:0.76rem; color:#94a3b8;">يرجى الموافقة على إذن الموقع (Allow Location) في المتصفح</div>
             </div>
-          </div>
+          </dialog>
 
           <!-- C. GPS GEOFENCE LOCK OVERLAY (Outside Branch Alert) -->
-          <div id="gps-lock-overlay" class="security-fullscreen-overlay">
+          <dialog id="gps-lock-overlay" class="security-fullscreen-overlay" aria-labelledby="gps-lock-title" data-mandatory-gate="true">
             <div class="security-card-box">
               <img src="assets/emad-logo.png" alt="عماد أفندي" class="security-brand-logo" onerror="this.style.display='none'">
-              <div class="security-badge-icon alert">
+              <div class="security-badge-icon alert" aria-hidden="true">
                 <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
               </div>
-              <h3 class="security-card-title">⛔ الوصول محظور (خارج الفرع)</h3>
+              <h3 id="gps-lock-title" class="security-card-title">⛔ الوصول محظور (خارج الفرع)</h3>
               <p class="security-card-desc" id="gps-error-desc">
                 هذا النظام مشفر ومقيد جغرافياً ليعمل حصرياً داخل نطاق فرع عماد أفندي. لا يُسمح بتصفح الريسيبي من خارج الفرع.
               </p>
-              <button class="btn-security-action" onclick="window.EmadSecurity.retryGpsCheck()">
+              <button type="button" class="btn-security-action" onclick="window.EmadSecurity.retryGpsCheck()">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
                 <span>إعادة فحص الموقع الجغرافي</span>
               </button>
-              <button class="btn-security-action" style="margin-top:10px; background:transparent; border:1px solid rgba(212,175,55,0.4); color:var(--gold-bright); font-size:0.78rem;" onclick="window.EmadSecurity.promptMasterOverride()">
+              <button type="button" class="btn-security-action" style="margin-top:10px; background:transparent; border:1px solid rgba(212,175,55,0.4); color:var(--gold-bright); font-size:0.78rem;" onclick="window.EmadSecurity.promptMasterOverride()">
                 <span>🔑 دخول الإدارة برمز الماستر (Master PIN)</span>
               </button>
             </div>
-          </div>
+          </dialog>
 
           <!-- D. STATION PIN LOCK OVERLAY -->
-          <div id="pin-lock-overlay" class="security-fullscreen-overlay">
+          <dialog id="pin-lock-overlay" class="security-fullscreen-overlay" aria-labelledby="pin-station-title" data-mandatory-gate="true">
             <div class="security-card-box">
               <img src="assets/emad-logo.png" alt="عماد أفندي" class="security-brand-logo" onerror="this.style.display='none'">
               <h3 class="security-card-title" id="pin-station-title">${this.getStationTitle()}</h3>
               <p class="security-card-desc">أدخل رمز الدخول السري المعتمد للمحطة (PIN)</p>
               
-              <div class="pin-display-dots" id="pin-dots-display">
+              <div class="pin-display-dots" id="pin-dots-display" aria-hidden="true">
                 <div class="pin-dot" id="dot-0"></div>
                 <div class="pin-dot" id="dot-1"></div>
                 <div class="pin-dot" id="dot-2"></div>
@@ -222,30 +222,30 @@
               </div>
 
               <div class="pin-keypad-grid">
-                <button class="pin-btn" onclick="window.EmadSecurity.handleKeypadDigit('1')">1</button>
-                <button class="pin-btn" onclick="window.EmadSecurity.handleKeypadDigit('2')">2</button>
-                <button class="pin-btn" onclick="window.EmadSecurity.handleKeypadDigit('3')">3</button>
-                <button class="pin-btn" onclick="window.EmadSecurity.handleKeypadDigit('4')">4</button>
-                <button class="pin-btn" onclick="window.EmadSecurity.handleKeypadDigit('5')">5</button>
-                <button class="pin-btn" onclick="window.EmadSecurity.handleKeypadDigit('6')">6</button>
-                <button class="pin-btn" onclick="window.EmadSecurity.handleKeypadDigit('7')">7</button>
-                <button class="pin-btn" onclick="window.EmadSecurity.handleKeypadDigit('8')">8</button>
-                <button class="pin-btn" onclick="window.EmadSecurity.handleKeypadDigit('9')">9</button>
-                <button class="pin-btn action" onclick="window.EmadSecurity.clearPin()">مسح</button>
-                <button class="pin-btn" onclick="window.EmadSecurity.handleKeypadDigit('0')">0</button>
-                <button class="pin-btn action" onclick="window.EmadSecurity.deletePinDigit()">⌫</button>
+                <button type="button" class="pin-btn" onclick="window.EmadSecurity.handleKeypadDigit('1')">1</button>
+                <button type="button" class="pin-btn" onclick="window.EmadSecurity.handleKeypadDigit('2')">2</button>
+                <button type="button" class="pin-btn" onclick="window.EmadSecurity.handleKeypadDigit('3')">3</button>
+                <button type="button" class="pin-btn" onclick="window.EmadSecurity.handleKeypadDigit('4')">4</button>
+                <button type="button" class="pin-btn" onclick="window.EmadSecurity.handleKeypadDigit('5')">5</button>
+                <button type="button" class="pin-btn" onclick="window.EmadSecurity.handleKeypadDigit('6')">6</button>
+                <button type="button" class="pin-btn" onclick="window.EmadSecurity.handleKeypadDigit('7')">7</button>
+                <button type="button" class="pin-btn" onclick="window.EmadSecurity.handleKeypadDigit('8')">8</button>
+                <button type="button" class="pin-btn" onclick="window.EmadSecurity.handleKeypadDigit('9')">9</button>
+                <button type="button" class="pin-btn action" onclick="window.EmadSecurity.clearPin()">مسح</button>
+                <button type="button" class="pin-btn" onclick="window.EmadSecurity.handleKeypadDigit('0')">0</button>
+                <button type="button" class="pin-btn action" aria-label="حذف رقم" onclick="window.EmadSecurity.deletePinDigit()">⌫</button>
               </div>
 
-              <div class="pin-error-msg" id="pin-error-text"></div>
+              <div class="pin-error-msg" id="pin-error-text" role="alert" aria-live="polite"></div>
             </div>
-          </div>
+          </dialog>
 
           <!-- E. MANAGER SETTINGS MODAL -->
-          <div id="manager-settings-modal" class="modal-overlay" onclick="if(event.target===this) window.EmadSecurity.closeManagerModal()">
+          <dialog id="manager-settings-modal" class="modal-overlay" aria-labelledby="manager-settings-title" onclick="if(event.target===this) window.EmadSecurity.closeManagerModal()">
             <div class="modal-content" style="max-width:440px;">
               <div class="modal-header">
-                <h3 class="modal-title">⚙️ لوحة حماية وأمان عماد أفندي</h3>
-                <button class="modal-close" onclick="window.EmadSecurity.closeManagerModal()">&times;</button>
+                <h3 id="manager-settings-title" class="modal-title">⚙️ لوحة حماية وأمان عماد أفندي</h3>
+                <button type="button" class="modal-close" aria-label="إغلاق" onclick="window.EmadSecurity.closeManagerModal()">&times;</button>
               </div>
               <div style="font-size:0.84rem; color:#cbd5e1; display:flex; flex-direction:column; gap:14px; margin-top:10px;">
                 
@@ -254,7 +254,7 @@
                   <div style="font-size:0.78rem; margin-bottom:10px; color:#94a3b8;" id="manager-gps-coords-display">
                     ${this.config.gps.lat.toFixed(5)}, ${this.config.gps.lng.toFixed(5)} (نطاق ${this.config.gps.radiusMeters}م)
                   </div>
-                  <button class="btn-security-action" style="font-size:0.8rem; padding:8px 14px;" onclick="window.EmadSecurity.calibrateCurrentGpsAsBranch()">
+                  <button type="button" class="btn-security-action" style="font-size:0.8rem; padding:8px 14px;" onclick="window.EmadSecurity.calibrateCurrentGpsAsBranch()">
                     🎯 تعيين موقعي الحالي كموقع الفرع المعتمد
                   </button>
                 </div>
@@ -270,9 +270,40 @@
                 </a>
               </div>
             </div>
-          </div>
+          </dialog>
         `;
         document.body.appendChild(container);
+
+        // Prevent Escape from bypassing mandatory security gates while keeping all controls keyboard-operable
+        container.querySelectorAll('dialog[data-mandatory-gate="true"]').forEach(dlg => {
+          dlg.addEventListener('cancel', (e) => {
+            e.preventDefault();
+          });
+        });
+
+        // Support direct keyboard digit entry on the PIN gate dialog
+        const pinDialog = container.querySelector('#pin-lock-overlay');
+        if (pinDialog) {
+          pinDialog.addEventListener('keydown', (e) => {
+            if (e.key >= '0' && e.key <= '9') {
+              e.preventDefault();
+              this.handleKeypadDigit(e.key);
+            } else if (e.key === 'Backspace') {
+              e.preventDefault();
+              this.deletePinDigit();
+            } else if (e.key === 'Delete') {
+              e.preventDefault();
+              this.clearPin();
+            }
+          });
+        }
+
+        const managerDialog = container.querySelector('#manager-settings-modal');
+        if (managerDialog) {
+          managerDialog.addEventListener('close', () => {
+            managerDialog.classList.remove('open');
+          });
+        }
       }
     }
 
@@ -825,6 +856,7 @@
       this.blurAllRevealedSpecs();
       const modal = document.getElementById('recipe-detail-modal');
       if (modal) {
+        if (typeof modal.close === 'function' && modal.open) modal.close();
         modal.classList.remove('open');
         document.body.classList.remove('modal-open');
         document.body.style.overflow = '';
@@ -842,6 +874,7 @@
           await this.logoutSession();
           const modal = document.getElementById('recipe-detail-modal');
           if (modal) {
+            if (typeof modal.close === 'function' && modal.open) modal.close();
             modal.classList.remove('open');
             document.body.classList.remove('modal-open');
             document.body.style.overflow = '';
@@ -863,14 +896,19 @@
       document.body.classList.remove('vault-unlocked');
       document.querySelectorAll('.security-fullscreen-overlay').forEach(el => {
         el.classList.remove('active');
+        if (typeof el.close === 'function' && el.open) el.close();
       });
       const el = document.getElementById(id);
-      if (el) el.classList.add('active');
+      if (el) {
+        el.classList.add('active');
+        if (typeof el.showModal === 'function' && !el.open) el.showModal();
+      }
     }
 
     hideAllOverlays() {
       document.querySelectorAll('.security-fullscreen-overlay').forEach(el => {
         el.classList.remove('active');
+        if (typeof el.close === 'function' && el.open) el.close();
       });
       document.body.classList.add('vault-unlocked');
     }
@@ -895,12 +933,18 @@
       if (coordsDisplay) {
         coordsDisplay.innerText = `${this.config.gps.lat.toFixed(5)}, ${this.config.gps.lng.toFixed(5)} (نطاق ${this.config.gps.radiusMeters}م)`;
       }
-      if (modal) modal.classList.add('open');
+      if (modal) {
+        modal.classList.add('open');
+        if (typeof modal.showModal === 'function' && !modal.open) modal.showModal();
+      }
     }
 
     closeManagerModal() {
       const modal = document.getElementById('manager-settings-modal');
-      if (modal) modal.classList.remove('open');
+      if (modal) {
+        modal.classList.remove('open');
+        if (typeof modal.close === 'function' && modal.open) modal.close();
+      }
     }
 
     calibrateCurrentGpsAsBranch() {
