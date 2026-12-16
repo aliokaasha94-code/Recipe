@@ -87,16 +87,16 @@
   </button>
 
   <!-- Recipe Detail Modal / Drawer -->
-  <div class="recipe-detail-modal" id="recipe-detail-modal" onclick="if(event.target===this) window.app.closeRecipeDetail()">
+  <dialog class="recipe-detail-modal" id="recipe-detail-modal" aria-label="تفاصيل الوصفة" onclick="if(event.target===this) window.app.closeRecipeDetail()">
     <div class="recipe-detail-sheet" id="recipe-detail-content"></div>
-  </div>
+  </dialog>
 
   <!-- Checklist Modal -->
-  <div class="modal-overlay" id="checklist-modal" onclick="if(event.target===this) closeChecklistModal()">
+  <dialog class="modal-overlay" id="checklist-modal" aria-labelledby="checklist-modal-title" onclick="if(event.target===this) closeChecklistModal()">
     <div class="modal-content">
       <div class="modal-header">
-        <h3 class="modal-title">بروتوكول نظافة وتعقيم الباك بار والمخبوزات</h3>
-        <button class="modal-close" onclick="closeChecklistModal()" title="إغلاق">&times;</button>
+        <h3 id="checklist-modal-title" class="modal-title">بروتوكول نظافة وتعقيم الباك بار والمخبوزات</h3>
+        <button type="button" class="modal-close" aria-label="إغلاق" onclick="closeChecklistModal()" title="إغلاق">&times;</button>
       </div>
       <p style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:14px;">
         التعقيم الفوري لشفرات البلندر وماكينات الوافل وصواني التقطيع يحمي سلامة الضيوف.
@@ -104,11 +104,11 @@
       <div id="checklist-items"></div>
       <div style="margin-top:14px; display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
         <div>
-          <label style="font-size:0.78rem; color:#cbd5e1; font-weight:700; display:block; margin-bottom:4px;">اسم الباريستا المسؤول:</label>
+          <label for="checklist-inspector-name" style="font-size:0.78rem; color:#cbd5e1; font-weight:700; display:block; margin-bottom:4px;">اسم الباريستا المسؤول:</label>
           <input type="text" id="checklist-inspector-name" placeholder="اكتب اسمك هنا..." class="checklist-inspector-input" style="margin-bottom:0;">
         </div>
         <div>
-          <label style="font-size:0.78rem; color:#cbd5e1; font-weight:700; display:block; margin-bottom:4px;">الشيفت (24 ساعة):</label>
+          <label for="checklist-shift-select" style="font-size:0.78rem; color:#cbd5e1; font-weight:700; display:block; margin-bottom:4px;">الشيفت (24 ساعة):</label>
           <select id="checklist-shift-select" class="checklist-inspector-input" style="margin-bottom:0; cursor:pointer; background:#080a0f;">
             <option value="الشيفت الأول: صباحي ☀️ (8ص - 5م)">الشيفت الأول: صباحي ☀️ (8ص - 5م)</option>
             <option value="الشيفت الثاني: مسائي 🌙 (4م - 1ص)">الشيفت الثاني: مسائي 🌙 (4م - 1ص)</option>
@@ -117,15 +117,15 @@
         </div>
       </div>
       <div style="margin-top:10px; display:flex; justify-content:space-between; align-items:center;">
-        <button onclick="resetChecklist()" style="background:transparent; border:1px solid var(--border-gold); color:var(--gold-bright); padding:8px 16px; border-radius:var(--radius-sm); font-family:var(--font-arabic); font-size:0.78rem; font-weight:700; cursor:pointer;">
+        <button type="button" onclick="resetChecklist()" style="background:transparent; border:1px solid var(--border-gold); color:var(--gold-bright); padding:8px 16px; border-radius:var(--radius-sm); font-family:var(--font-arabic); font-size:0.78rem; font-weight:700; cursor:pointer;">
           إعادة تعيين اليوم
         </button>
-        <button onclick="confirmAndSyncChecklist()" style="background:var(--gold-primary); border:none; color:#000; font-weight:800; padding:8px 22px; border-radius:var(--radius-sm); font-family:var(--font-arabic); font-size:0.84rem; cursor:pointer;">
+        <button type="button" onclick="confirmAndSyncChecklist()" style="background:var(--gold-primary); border:none; color:#000; font-weight:800; padding:8px 22px; border-radius:var(--radius-sm); font-family:var(--font-arabic); font-size:0.84rem; cursor:pointer;">
           اعتماد الفحص ومزامنته ✓
         </button>
       </div>
     </div>
-  </div>
+  </dialog>
 
   <script src="drink-visuals.js?v=16.0"></script>
   <script src="app.js?v=17.0"></script>

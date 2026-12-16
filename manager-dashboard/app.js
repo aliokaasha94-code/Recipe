@@ -39,11 +39,32 @@
                      sessionStorage.getItem('emad_master_authorized') === 'true';
 
       const lockOverlay = document.getElementById('dashboard-lock-overlay');
+      if (lockOverlay) {
+        lockOverlay.addEventListener('cancel', (e) => e.preventDefault());
+        lockOverlay.addEventListener('keydown', (e) => {
+          if (e.key >= '0' && e.key <= '9') {
+            e.preventDefault();
+            this.enterDigit(e.key);
+          } else if (e.key === 'Backspace') {
+            e.preventDefault();
+            this.deleteDigit();
+          } else if (e.key === 'Delete') {
+            e.preventDefault();
+            this.clearPin();
+          }
+        });
+      }
       if (isAuth) {
-        if (lockOverlay) lockOverlay.classList.remove('active');
+        if (lockOverlay) {
+          lockOverlay.classList.remove('active');
+          if (typeof lockOverlay.close === 'function' && lockOverlay.open) lockOverlay.close();
+        }
         this.loadDashboardData();
       } else {
-        if (lockOverlay) lockOverlay.classList.add('active');
+        if (lockOverlay) {
+          lockOverlay.classList.add('active');
+          if (typeof lockOverlay.showModal === 'function' && !lockOverlay.open) lockOverlay.showModal();
+        }
       }
     }
 
@@ -57,7 +78,10 @@
           sessionStorage.setItem('emad_dash_authenticated', 'true');
           sessionStorage.setItem('emad_master_authorized', 'true');
           const lockOverlay = document.getElementById('dashboard-lock-overlay');
-          if (lockOverlay) lockOverlay.classList.remove('active');
+          if (lockOverlay) {
+            lockOverlay.classList.remove('active');
+            if (typeof lockOverlay.close === 'function' && lockOverlay.open) lockOverlay.close();
+          }
           this.currentPin = '';
           this.updatePinDots();
           this.loadDashboardData();
@@ -98,7 +122,10 @@
     lockDashboard() {
       sessionStorage.removeItem('emad_dash_authenticated');
       const lockOverlay = document.getElementById('dashboard-lock-overlay');
-      if (lockOverlay) lockOverlay.classList.add('active');
+      if (lockOverlay) {
+        lockOverlay.classList.add('active');
+        if (typeof lockOverlay.showModal === 'function' && !lockOverlay.open) lockOverlay.showModal();
+      }
       this.clearPin();
     }
 
