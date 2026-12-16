@@ -376,14 +376,13 @@ class StationApp {
       sizeBadge = `<span class="card-size-tag">${shortCup}</span>`;
     }
 
-    return `
-      <div class="drink-landscape-card" onclick="window.app.openRecipeDetail('${item.id}')">
+    const cardContent = `
         <div class="landscape-art-wrap">
           ${svgIllustration}
         </div>
         <div class="landscape-info-wrap">
           <div class="landscape-top-row">
-            <h3 class="landscape-drink-name">${primaryName}</h3>
+            <span class="landscape-drink-name">${primaryName}</span>
             ${sizeBadge ? `<span class="landscape-size-badge">${sizeBadge}</span>` : ''}
           </div>
           <div class="landscape-drink-en">${secondaryName}</div>
@@ -393,7 +392,22 @@ class StationApp {
             </div>
           </div>
         </div>
-      </div>
+    `;
+    const cardAriaLabel = isAr ? `فتح ريسيبي ${primaryName}` : `Open recipe for ${primaryName}`;
+
+    if (window.EmadSemanticPrimitives && typeof window.EmadSemanticPrimitives.renderInteractiveCardHtml === 'function') {
+      return window.EmadSemanticPrimitives.renderInteractiveCardHtml({
+        className: 'drink-landscape-card',
+        onClick: `window.app.openRecipeDetail('${item.id}')`,
+        ariaLabel: cardAriaLabel,
+        contentHtml: cardContent
+      });
+    }
+
+    return `
+      <button type="button" class="drink-landscape-card" onclick="window.app.openRecipeDetail('${item.id}')" aria-label="${cardAriaLabel}">
+        ${cardContent}
+      </button>
     `;
   }
 

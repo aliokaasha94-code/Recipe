@@ -392,6 +392,11 @@ button, a, input, .card, .drink-card, .btn-detail-view, .menu-cat-pill, .sop-ste
 
 /* Tactile Fingerprint Hold-To-Reveal Banner */
 .secret-reveal-touchzone {
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  appearance: none;
+  -webkit-appearance: none;
   margin: 14px 0 16px;
   background: rgba(212, 175, 55, 0.08);
   border: 1.5px dashed rgba(212, 175, 55, 0.55);
@@ -409,7 +414,15 @@ button, a, input, .card, .drink-card, .btn-detail-view, .menu-cat-pill, .sop-ste
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
 }
 
-.secret-reveal-touchzone:active, .secret-reveal-touchzone.touching {
+.secret-reveal-touchzone:focus-visible {
+  outline: 2.5px solid #ffd700;
+  outline-offset: 3px;
+  border-color: #ffd700;
+}
+
+.secret-reveal-touchzone:active,
+.secret-reveal-touchzone.touching,
+.secret-reveal-touchzone[aria-pressed="true"] {
   background: rgba(212, 175, 55, 0.22);
   border-color: #ffd700;
   box-shadow: 0 0 25px rgba(255, 215, 0, 0.35);
@@ -558,10 +571,23 @@ button, a, input, .card, .drink-card, .btn-detail-view, .menu-cat-pill, .sop-ste
 }
 
 .manager-lock-trigger {
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  border: none;
+  padding: 4px 8px;
+  border-radius: 8px;
+  font: inherit;
+  color: inherit;
   opacity: 0.3;
   transition: opacity 0.2s;
   cursor: pointer;
 }
-.manager-lock-trigger:hover {
+.manager-lock-trigger:hover,
+.manager-lock-trigger:focus-visible {
   opacity: 1;
+}
+.manager-lock-trigger:focus-visible {
+  outline: 2px solid #ffd700;
+  outline-offset: 2px;
 }

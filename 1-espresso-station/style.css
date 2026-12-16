@@ -426,6 +426,12 @@ html[dir="ltr"] .search-icon-pos {
    3D DRINK LANDSCAPE CARD (BARISTA SOP CARD)
    ======================================================== */
 .drink-landscape-card {
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+  appearance: none;
+  -webkit-appearance: none;
   background: #090a0d;
   border: 1.5px solid var(--border-gold);
   border-radius: 16px;
@@ -440,6 +446,12 @@ html[dir="ltr"] .search-icon-pos {
   overflow: hidden;
   text-decoration: none;
   min-width: 0;
+}
+
+.drink-landscape-card:focus-visible {
+  outline: 2px solid var(--gold-bright, #ffd700);
+  outline-offset: 2px;
+  border-color: var(--gold-bright, #ffd700);
 }
 
 .drink-landscape-card:active {
