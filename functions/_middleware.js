@@ -2,40 +2,94 @@
  * Cloudflare Pages Edge Security Middleware
  * Emad Afandi SOP & Recipe Intellectual Property Guard
  */
+import {
+  detectRecipePathStation,
+  getSessionCookie,
+  isAuthorizedForStation,
+  isSameOriginHeader,
+  verifySessionToken
+} from './_lib/session.js';
+
+function isProtectedRecipeJson(pathname) {
+  let decodedPath = pathname;
+  try {
+    decodedPath = decodeURIComponent(pathname);
+  } catch {
+    // Keep raw pathname if percent-encoding is malformed
+  }
+  const normalized = decodedPath.toLowerCase();
+  return (
+    normalized.endsWith('.json') &&
+    (
+      normalized.includes('recipe') ||
+      normalized.includes('espresso') ||
+      normalized.includes('traditional') ||
+      normalized.includes('backbar') ||
+      normalized.includes('data/')
+    )
+  );
+}
+
+function buildAuthErrorResponse(status, error, code, message) {
+  return new Response(JSON.stringify({
+    status,
+    error,
+    code,
+    message,
+    station: 'Emad Afandi Smart Bar SOP'
+  }, null, 2), {
+    status,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'X-Robots-Tag': 'noindex, nofollow, noarchive',
+      'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
+      'Pragma': 'no-cache',
+      'Access-Control-Allow-Origin': 'null'
+    }
+  });
+}
+
 export async function onRequest(context) {
-  const { request, next } = context;
+  const { request, next, env = {} } = context;
   const url = new URL(request.url);
   const pathname = url.pathname.toLowerCase();
 
-  // 1. Guard all sensitive recipe JSON datasets
-  if (pathname.endsWith('.json') && (pathname.includes('recipe') || pathname.includes('espresso') || pathname.includes('traditional') || pathname.includes('backbar') || pathname.includes('data/'))) {
-    const secFetchSite = request.headers.get('sec-fetch-site');
-    const secFetchDest = request.headers.get('sec-fetch-dest');
-    const referer = request.headers.get('referer') || '';
-    const userAgent = (request.headers.get('user-agent') || '').toLowerCase();
+  // 1. Guard all sensitive recipe JSON datasets with server-side session verification
+  if (isProtectedRecipeJson(url.pathname)) {
+    const sessionToken = getSessionCookie(request);
+    const verification = await verifySessionToken(sessionToken, env.SESSION_SECRET);
 
-    // A. Detect Automated CLI Scrapers, Headless Browsers & Crawlers
-    const isScraper = /curl|wget|python|httpie|postman|insomnia|aiohttp|urllib|requests|axios|scrapy|bot|crawler|spider/i.test(userAgent);
+    if (!verification.valid) {
+      const code = verification.reason === 'expired' ? 'SESSION_EXPIRED' : 'AUTH_REQUIRED';
+      return buildAuthErrorResponse(
+        401,
+        'Unauthorized',
+        code,
+        '🔒 مطلوب تسجيل الدخول للوصول إلى وصفات ومعايير التشغيل الخاصة بكافيه ومحمصة عماد أفندي.'
+      );
+    }
 
-    // B. Detect Direct Browser Address Bar Typing / Direct Tab Opening
-    const isDirectAddressBarOpen = secFetchDest === 'document' || !referer || !referer.includes(url.hostname);
+    // Verify station authorization (master accesses all stations; station tokens access their own)
+    const targetStation = detectRecipePathStation(url.pathname);
+    if (!isAuthorizedForStation(verification.payload, targetStation)) {
+      return buildAuthErrorResponse(
+        403,
+        'Forbidden',
+        'STATION_FORBIDDEN',
+        '🔒 صلاحية الجلسة الحالية لا تسمح بالوصول إلى بيانات هذه المحطة.'
+      );
+    }
 
-    if (isScraper || isDirectAddressBarOpen || (secFetchSite === 'none' && !referer)) {
-      return new Response(JSON.stringify({
-        status: 403,
-        error: "Access Denied",
-        message: "🔒 هذا المحتوى ملكية فكرية وسرية تجارية خاصة بكافيه ومحمصة عماد أفندي. يُحظر التحميل المباشر أو استخراج البيانات.",
-        station: "Emad Afandi Smart Bar SOP",
-        client_ip_logged: true
-      }, null, 2), {
-        status: 403,
-        headers: {
-          'Content-Type': 'application/json; charset=utf-8',
-          'X-Robots-Tag': 'noindex, nofollow, noarchive',
-          'Cache-Control': 'no-store, no-cache, must-revalidate',
-          'Access-Control-Allow-Origin': 'null'
-        }
-      });
+    // Secondary defense in depth: strict origin parsing for Referer / Origin if present
+    const referer = request.headers.get('referer');
+    const origin = request.headers.get('origin');
+    if (!isSameOriginHeader(referer, url.origin) || !isSameOriginHeader(origin, url.origin)) {
+      return buildAuthErrorResponse(
+        403,
+        'Forbidden',
+        'INVALID_ORIGIN',
+        '🔒 يُحظر طلب بيانات الوصفات من مصدر غير موثوق.'
+      );
     }
   }
 

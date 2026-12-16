@@ -300,26 +300,74 @@ class StationApp {
     this.activeDetailItem = null;
     this.activeDetailSizeKey = null;
     this.currentLang = localStorage.getItem('emad_lang') || 'ar';
+    this.isLoading = false;
+    this.eventsInitialized = false;
 
     this.init();
   }
 
-  async init() {
+  init() {
     this.applyLanguage();
 
+    window.addEventListener('emad:authenticated', () => {
+      this.loadStationData();
+    });
+
+    if ((window.EmadSecurity && window.EmadSecurity.isAuthenticated) || !window.EMAD_SECURITY_ENABLED) {
+      this.loadStationData();
+    }
+  }
+
+  async loadStationData() {
+    if (this.isLoading) return;
+    this.isLoading = true;
+
     try {
-      const response = await fetch(this.stationDataUrl, { cache: 'no-store' });
+      const response = await fetch(this.stationDataUrl, {
+        cache: 'no-store',
+        credentials: 'same-origin'
+      });
+
+      if (response.status === 401 || response.status === 403) {
+        const errPayload = await response.json().catch(() => ({}));
+        const isExpired = errPayload && errPayload.code === 'SESSION_EXPIRED';
+        const promptMsg = isExpired
+          ? 'انتهت صلاحية الجلسة، يرجى إعادة إدخال رمز الدخول'
+          : 'يرجى تسجيل الدخول للوصول إلى وصفات المحطة';
+
+        if (window.EmadSecurity && typeof window.EmadSecurity.handleAuthRequired === 'function') {
+          window.EmadSecurity.handleAuthRequired(promptMsg);
+        }
+
+        const container = document.getElementById('content-area');
+        if (container) {
+          container.innerHTML = `
+            <div style="text-align:center; padding:40px; color:var(--gold-soft);">
+              <div style="margin-top:10px; font-weight:700;">🔒 ${promptMsg}</div>
+            </div>
+          `;
+        }
+        return;
+      }
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+
       this.data = await response.json();
 
       // Default active category is the FIRST category (NO "ALL" TAB)
-      if (this.data.categories && this.data.categories.length > 0) {
+      if (!this.activeCategory && this.data.categories && this.data.categories.length > 0) {
         this.activeCategory = this.data.categories[0].id;
       }
 
       this.renderHeader();
       this.renderCategories();
       this.renderContent();
-      this.initEvents();
+      if (!this.eventsInitialized) {
+        this.initEvents();
+        this.eventsInitialized = true;
+      }
       this.initChecklist();
     } catch (err) {
       console.error('Failed to load station data:', err);
@@ -331,6 +379,8 @@ class StationApp {
           </div>
         `;
       }
+    } finally {
+      this.isLoading = false;
     }
   }
 

@@ -15,14 +15,13 @@
 (function () {
   'use strict';
 
+  // Signal synchronously that security manager will govern recipe loading
+  window.EMAD_SECURITY_ENABLED = true;
+
+  const AUTH_ENDPOINT = '/api/auth';
+
   // --- 1. Master Security Configuration ---
   const DEFAULT_CONFIG = {
-    pins: {
-      espresso: '1010',
-      traditional: '2020',
-      backbar: '3030',
-      master: '9999'
-    },
     gps: {
       enabled: true,
       lat: 31.10927, // إحداثيات فرع عماد أفندي المعتمد بكفر الشيخ
@@ -43,6 +42,8 @@
       this.watermarkInterval = null;
       this.deviceId = this.getOrCreateDeviceId();
       this.isGpsVerified = false;
+      this.isAuthenticated = false;
+      this.isSubmittingPin = false;
       this.init();
     }
 
@@ -68,6 +69,7 @@
         const stored = localStorage.getItem('emad_security_config');
         if (stored) {
           const parsed = JSON.parse(stored);
+          delete parsed.pins; // Never store or trust client-side PINs
           const merged = Object.assign({}, DEFAULT_CONFIG, parsed);
           // Force official cafe branch coordinates
           merged.gps = Object.assign({}, DEFAULT_CONFIG.gps, merged.gps || {});
@@ -257,24 +259,9 @@
                 </div>
 
                 <div style="background:#0c0f17; border:1px solid var(--border-gold); border-radius:12px; padding:12px;">
-                  <strong style="color:var(--gold-bright); display:block; margin-bottom:8px;">🔑 باسووردات المحطات:</strong>
-                  <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; font-size:0.78rem;">
-                    <div>
-                      <label>الإسبريسو:</label>
-                      <input id="mgr-pin-esp" type="password" maxlength="6" class="checklist-inspector-input" style="padding:6px; margin:2px 0 0;" value="${this.config.pins.espresso}">
-                    </div>
-                    <div>
-                      <label>التراثي:</label>
-                      <input id="mgr-pin-trad" type="password" maxlength="6" class="checklist-inspector-input" style="padding:6px; margin:2px 0 0;" value="${this.config.pins.traditional}">
-                    </div>
-                    <div>
-                      <label>الباك بار:</label>
-                      <input id="mgr-pin-back" type="password" maxlength="6" class="checklist-inspector-input" style="padding:6px; margin:2px 0 0;" value="${this.config.pins.backbar}">
-                    </div>
-                    <div>
-                      <label>الماستر العام:</label>
-                      <input id="mgr-pin-mst" type="password" maxlength="6" class="checklist-inspector-input" style="padding:6px; margin:2px 0 0;" value="${this.config.pins.master}">
-                    </div>
+                  <strong style="color:var(--gold-bright); display:block; margin-bottom:6px;">🔑 رموز دخول المحطات (PIN):</strong>
+                  <div style="font-size:0.78rem; color:#94a3b8; line-height:1.5;">
+                    يتم التحقق من رموز الدخول وإصدار جلسات التشفير حصرياً من الخادم عبر متغيرات البيئة (Cloudflare Pages Environment Secrets).
                   </div>
                 </div>
 
@@ -350,11 +337,12 @@
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'hidden') {
           showCurtain();
-          // Lock station on sleep / app switch for maximum security
-          sessionStorage.removeItem(`emad_pin_auth_${this.stationId}`);
+          // Lock station and invalidate server session on sleep / app switch
+          this.isAuthenticated = false;
+          this.logoutServerSession();
         } else {
           hideCurtain();
-          // Require PIN again on wake-up
+          // Require server authentication again on wake-up
           this.checkPinSession();
         }
       });
@@ -521,46 +509,118 @@
       if (el) el.innerText = msg;
     }
 
-    promptMasterOverride() {
+    async promptMasterOverride() {
       const entered = prompt('أدخل رمز الماستر للإدارة (Master PIN):');
-      if (entered === (this.config.pins.master || '9999')) {
-        this.hideAllOverlays();
-        this.showToast('تم الدخول المؤقت بصلاحية المدير العام ✓');
-      } else if (entered !== null) {
+      if (entered === null) return;
+      const pin = entered.trim();
+      if (!pin) {
+        alert('رمز الماستر غير صحيح!');
+        return;
+      }
+
+      const result = await this.authenticateWithServer(pin, 'master');
+      if (result.authenticated) {
+        this.onPinSuccess(true);
+      } else {
         alert('رمز الماستر غير صحيح!');
       }
     }
 
-    // --- Station PIN Logic ---
-    checkPinSession() {
-      const sessionKey = `emad_pin_auth_${this.stationId}`;
-      const isAuth = sessionStorage.getItem(sessionKey) === 'true';
-
-      if (!isAuth) {
-        this.showOverlay('pin-lock-overlay');
-        this.currentPinInput = '';
-        this.updatePinDots();
-      } else {
-        this.hideAllOverlays();
+    // --- Server-Side Session API Helpers ---
+    async checkServerSession() {
+      try {
+        const res = await fetch(`${AUTH_ENDPOINT}?station=${encodeURIComponent(this.stationId)}`, {
+          method: 'GET',
+          credentials: 'same-origin',
+          cache: 'no-store'
+        });
+        if (!res.ok) return { authenticated: false };
+        return await res.json();
+      } catch (err) {
+        console.warn('Server session check failed:', err);
+        return { authenticated: false };
       }
     }
 
-    handleKeypadDigit(digit) {
-      if (this.currentPinInput.length >= 6) return;
+    async authenticateWithServer(pin, station = this.stationId) {
+      try {
+        const res = await fetch(AUTH_ENDPOINT, {
+          method: 'POST',
+          credentials: 'same-origin',
+          cache: 'no-store',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ station, pin })
+        });
+        const data = await res.json().catch(() => ({ authenticated: false }));
+        return { ok: res.ok, status: res.status, ...data };
+      } catch (err) {
+        console.error('Authentication request failed:', err);
+        return { ok: false, authenticated: false, error: 'Network error' };
+      }
+    }
+
+    async logoutServerSession() {
+      try {
+        await fetch(AUTH_ENDPOINT, {
+          method: 'DELETE',
+          credentials: 'same-origin',
+          cache: 'no-store'
+        });
+      } catch (err) {
+        console.warn('Logout request failed:', err);
+      }
+    }
+
+    handleAuthRequired(message) {
+      this.isAuthenticated = false;
+      this.showOverlay('pin-lock-overlay');
+      this.currentPinInput = '';
+      this.updatePinDots();
+      if (message) {
+        this.showToast(message);
+      }
+    }
+
+    // --- Station PIN Logic ---
+    async checkPinSession() {
+      const session = await this.checkServerSession();
+      if (session && session.authenticated) {
+        this.isAuthenticated = true;
+        this.hideAllOverlays();
+        window.dispatchEvent(new CustomEvent('emad:authenticated', {
+          detail: { station: this.stationId, isMaster: !!session.isMaster }
+        }));
+      } else {
+        this.isAuthenticated = false;
+        this.showOverlay('pin-lock-overlay');
+        this.currentPinInput = '';
+        this.updatePinDots();
+      }
+    }
+
+    async handleKeypadDigit(digit) {
+      if (this.isSubmittingPin || this.currentPinInput.length >= 4) return;
       this.currentPinInput += digit;
       this.updatePinDots();
 
-      const targetPin = this.config.pins[this.stationId] || '1010';
-      const masterPin = this.config.pins.master || '9999';
-
-      if (this.currentPinInput === targetPin || this.currentPinInput === masterPin) {
-        this.onPinSuccess(this.currentPinInput === masterPin);
-      } else if (this.currentPinInput.length >= 4 && !masterPin.startsWith(this.currentPinInput) && !targetPin.startsWith(this.currentPinInput)) {
-        this.onPinFail();
+      if (this.currentPinInput.length === 4) {
+        this.isSubmittingPin = true;
+        const pinToVerify = this.currentPinInput;
+        try {
+          const result = await this.authenticateWithServer(pinToVerify, this.stationId);
+          if (result.authenticated) {
+            this.onPinSuccess(!!result.isMaster);
+          } else {
+            this.onPinFail(result.status === 503 ? 'خدمة التحقق غير مهيأة على الخادم' : undefined);
+          }
+        } finally {
+          this.isSubmittingPin = false;
+        }
       }
     }
 
     deletePinDigit() {
+      if (this.isSubmittingPin) return;
       this.currentPinInput = this.currentPinInput.slice(0, -1);
       this.updatePinDots();
     }
@@ -584,12 +644,15 @@
     }
 
     onPinSuccess(isMaster) {
-      const sessionKey = `emad_pin_auth_${this.stationId}`;
-      sessionStorage.setItem(sessionKey, 'true');
+      this.isAuthenticated = true;
       sessionStorage.setItem('emad_qr_authorized', 'true');
       this.hideAllOverlays();
       this.currentPinInput = '';
       this.updatePinDots();
+
+      window.dispatchEvent(new CustomEvent('emad:authenticated', {
+        detail: { station: this.stationId, isMaster: !!isMaster }
+      }));
 
       if (isMaster) {
         this.showToast('تم تسجيل الدخول بصلاحية الإدارة (Master) ✓');
@@ -598,11 +661,11 @@
       }
     }
 
-    onPinFail() {
+    onPinFail(customMessage) {
       const pinBox = document.querySelector('#pin-lock-overlay .security-card-box');
       const errEl = document.getElementById('pin-error-text');
       
-      if (errEl) errEl.innerText = 'رمز الدخول غير صحيح، يرجى المحاولة ثانية';
+      if (errEl) errEl.innerText = customMessage || 'رمز الدخول غير صحيح، يرجى المحاولة ثانية';
       if (pinBox) {
         pinBox.classList.add('pin-shake');
         setTimeout(() => pinBox.classList.remove('pin-shake'), 450);
@@ -722,7 +785,8 @@
     }
 
     lockStationImmediately() {
-      sessionStorage.removeItem(`emad_pin_auth_${this.stationId}`);
+      this.isAuthenticated = false;
+      this.logoutServerSession();
       this.blurAllRevealedSpecs();
       const modal = document.getElementById('recipe-detail-modal');
       if (modal) {
@@ -730,7 +794,9 @@
         document.body.classList.remove('modal-open');
         document.body.style.overflow = '';
       }
-      this.checkPinSession();
+      this.showOverlay('pin-lock-overlay');
+      this.currentPinInput = '';
+      this.updatePinDots();
       this.showToast('🔒 تم قفل المحطة فوراً لحماية البيانات');
     }
 
@@ -740,14 +806,17 @@
         clearTimeout(this.inactivityTimer);
         const timeoutMs = (this.config.inactivityMinutes || 4) * 60 * 1000;
         this.inactivityTimer = setTimeout(() => {
-          sessionStorage.removeItem(`emad_pin_auth_${this.stationId}`);
+          this.isAuthenticated = false;
+          this.logoutServerSession();
           const modal = document.getElementById('recipe-detail-modal');
           if (modal) {
             modal.classList.remove('open');
             document.body.classList.remove('modal-open');
             document.body.style.overflow = '';
           }
-          this.checkPinSession();
+          this.showOverlay('pin-lock-overlay');
+          this.currentPinInput = '';
+          this.updatePinDots();
           this.showToast('🔒 تم قفل المحطة تلقائياً لعدم التفاعل لمدة 4 دقائق');
         }, timeoutMs);
       };
@@ -825,16 +894,8 @@
     }
 
     saveManagerSettings() {
-      const espPin = document.getElementById('mgr-pin-esp')?.value;
-      const tradPin = document.getElementById('mgr-pin-trad')?.value;
-      const backPin = document.getElementById('mgr-pin-back')?.value;
-      const mstPin = document.getElementById('mgr-pin-mst')?.value;
       const sheetsUrl = document.getElementById('mgr-sheets-url')?.value;
 
-      if (espPin) this.config.pins.espresso = espPin;
-      if (tradPin) this.config.pins.traditional = tradPin;
-      if (backPin) this.config.pins.backbar = backPin;
-      if (mstPin) this.config.pins.master = mstPin;
       if (sheetsUrl !== undefined) this.config.sheetsWebhook = sheetsUrl.trim();
 
       this.saveConfig();
