@@ -85,5 +85,38 @@ python generate_qrcodes.py "https://your-domain.com/"
 ```
 
 ---
+
+## 🔐 إعداد الأمان والمتغيرات السرية (Cloudflare Pages & Google Apps Script)
+
+يتم التحقق من رموز الدخول (PIN) والربط مع Google Sheets بالكامل عبر **Cloudflare Pages Functions** (`/api/auth/login`, `/api/auth/logout`, `/api/inspections`) ولا يتم حفظ أي رموز سرية أو روابط Apps Script داخل ملفات المتصفح.
+
+### 1. متغيرات البيئة المطلوبة في Cloudflare Pages (Environment Secrets)
+قم بإضافة المتغيرات التالية كـ **Encrypted Secrets** في إعدادات مشروع Cloudflare Pages (لا تقم برفعها أبداً في Git):
+- `SESSION_SIGNING_KEY`: مفتاح عشوائي طويل (32+ بايت) لتوقيع جلسات HMAC-SHA256.
+- `MANAGER_PIN_HASH`: تجزئة مملحة (Salted PBKDF2-SHA256) لرمز المدير العام.
+- `STATION_ESPRESSO_PIN_HASH`: تجزئة مملحة لرمز محطة الإسبريسو.
+- `STATION_TRADITIONAL_PIN_HASH`: تجزئة مملحة لرمز محطة القهوة التراثية.
+- `STATION_BACKBAR_PIN_HASH`: تجزئة مملحة لرمز محطة الباك بار.
+- `GOOGLE_APPS_SCRIPT_URL`: رابط نشر Web App الجديد الخاص بـ `google_sheets_sync_script.gs`.
+- `APPS_SCRIPT_SHARED_SECRET`: رمز سري مشترك بين Cloudflare Pages و Google Apps Script.
+- *(اختياري)* `AUTH_RATE_LIMIT_KV`: ربط KV Namespace لتتبع محاولات الدخول الفاشلة على مستوى الشبكة.
+
+لتوليد تجزئة `pbkdf2_sha256` لرمز PIN محلياً باستخدام Node.js:
+```bash
+node -e 'const c=require("crypto");const pin=process.argv[1];const s=c.randomBytes(16).toString("hex");const h=c.pbkdf2Sync(pin,Buffer.from(s,"hex"),100000,32,"sha256").toString("hex");console.log(`pbkdf2_sha256$100000$${s}$${h}`);' "YOUR_PIN"
+```
+
+### 2. إعداد Google Apps Script وتدوير رابط النشر (URL Rotation)
+1. انسخ الكود المحدث من `google_sheets_sync_script.gs` إلى مشروع Apps Script.
+2. من **Project Settings → Script Properties** أضف خاصية باسم `API_SHARED_SECRET` بنفس قيمة `APPS_SCRIPT_SHARED_SECRET`.
+3. قم بإنشاء **نشر جديد (New Deployment)** من نوع Web App وأرشفة/تعطيل النشر القديم لإبطال أي رابط سابق كان منشوراً في ملفات المتصفح.
+4. ضع رابط الـ Web App الجديد في متغير `GOOGLE_APPS_SCRIPT_URL` داخل Cloudflare Pages.
+
+### 3. تشغيل اختبارات التحقق الأمني محلياً (Offline)
+```bash
+node --test tests/security.test.mjs
+```
+
+---
 **كافيه ومحمصة عماد أفندي** — كفر الشيخ، جمهورية مصر العربية.  
 جميع الحقوق محفوظة © 2026.

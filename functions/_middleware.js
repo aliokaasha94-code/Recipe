@@ -2,40 +2,77 @@
  * Cloudflare Pages Edge Security Middleware
  * Emad Afandi SOP & Recipe Intellectual Property Guard
  */
+import { getSessionFromRequest } from './_lib/auth.ts';
+
+function isProtectedRecipeJson(pathname) {
+  return (
+    pathname.endsWith('.json') &&
+    (pathname.includes('recipe') ||
+      pathname.includes('espresso') ||
+      pathname.includes('traditional') ||
+      pathname.includes('backbar') ||
+      pathname.includes('data/'))
+  );
+}
+
 export async function onRequest(context) {
-  const { request, next } = context;
+  const { request, env, next } = context;
   const url = new URL(request.url);
   const pathname = url.pathname.toLowerCase();
 
-  // 1. Guard all sensitive recipe JSON datasets
-  if (pathname.endsWith('.json') && (pathname.includes('recipe') || pathname.includes('espresso') || pathname.includes('traditional') || pathname.includes('backbar') || pathname.includes('data/'))) {
-    const secFetchSite = request.headers.get('sec-fetch-site');
-    const secFetchDest = request.headers.get('sec-fetch-dest');
-    const referer = request.headers.get('referer') || '';
-    const userAgent = (request.headers.get('user-agent') || '').toLowerCase();
-
-    // A. Detect Automated CLI Scrapers, Headless Browsers & Crawlers
-    const isScraper = /curl|wget|python|httpie|postman|insomnia|aiohttp|urllib|requests|axios|scrapy|bot|crawler|spider/i.test(userAgent);
-
-    // B. Detect Direct Browser Address Bar Typing / Direct Tab Opening
-    const isDirectAddressBarOpen = secFetchDest === 'document' || !referer || !referer.includes(url.hostname);
-
-    if (isScraper || isDirectAddressBarOpen || (secFetchSite === 'none' && !referer)) {
-      return new Response(JSON.stringify({
-        status: 403,
-        error: "Access Denied",
-        message: "🔒 هذا المحتوى ملكية فكرية وسرية تجارية خاصة بكافيه ومحمصة عماد أفندي. يُحظر التحميل المباشر أو استخراج البيانات.",
-        station: "Emad Afandi Smart Bar SOP",
-        client_ip_logged: true
-      }, null, 2), {
-        status: 403,
-        headers: {
-          'Content-Type': 'application/json; charset=utf-8',
-          'X-Robots-Tag': 'noindex, nofollow, noarchive',
-          'Cache-Control': 'no-store, no-cache, must-revalidate',
-          'Access-Control-Allow-Origin': 'null'
+  // 1. Guard all sensitive recipe JSON datasets with signed session cookie verification
+  if (isProtectedRecipeJson(pathname)) {
+    const session = await getSessionFromRequest(request, env);
+    if (!session) {
+      return new Response(
+        JSON.stringify(
+          {
+            status: 401,
+            error: 'Unauthorized',
+            message:
+              '🔒 يرجى تسجيل الدخول برمز المحطة المعتمد للوصول إلى وصفات ومعايير كافيه ومحمصة عماد أفندي.',
+            station: 'Emad Afandi Smart Bar SOP',
+          },
+          null,
+          2
+        ),
+        {
+          status: 401,
+          headers: {
+            'Content-Type': 'application/json; charset=utf-8',
+            'X-Robots-Tag': 'noindex, nofollow, noarchive',
+            'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
+            'Access-Control-Allow-Origin': 'null',
+          },
         }
-      });
+      );
+    }
+
+    // Defense-in-depth: also block direct top-level document navigation to raw JSON
+    const secFetchDest = request.headers.get('sec-fetch-dest');
+    if (secFetchDest === 'document') {
+      return new Response(
+        JSON.stringify(
+          {
+            status: 403,
+            error: 'Access Denied',
+            message:
+              '🔒 هذا المحتوى ملكية فكرية وسرية تجارية خاصة بكافيه ومحمصة عماد أفندي. يُحظر التحميل المباشر أو استخراج البيانات.',
+            station: 'Emad Afandi Smart Bar SOP',
+          },
+          null,
+          2
+        ),
+        {
+          status: 403,
+          headers: {
+            'Content-Type': 'application/json; charset=utf-8',
+            'X-Robots-Tag': 'noindex, nofollow, noarchive',
+            'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
+            'Access-Control-Allow-Origin': 'null',
+          },
+        }
+      );
     }
   }
 
