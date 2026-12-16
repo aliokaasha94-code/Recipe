@@ -8,12 +8,14 @@
 (function () {
   'use strict';
 
-  const GOOGLE_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbz4dgFH2gq687-E69yI3wqDOlfrKFVtx939qmW0S9XCfz14h_qF9zuEqEIcVl4NOYs-cA/exec';
-  const MASTER_PIN = '9999';
+  const AUTH_LOGIN_ENDPOINT = '/api/auth/login';
+  const AUTH_LOGOUT_ENDPOINT = '/api/auth/logout';
+  const INSPECTIONS_ENDPOINT = '/api/inspections';
 
   class EmadDashboardApp {
     constructor() {
       this.currentPin = '';
+      this.isSubmittingPin = false;
       this.records = [];
       this.filteredRecords = [];
       this.sheetUrl = null;
@@ -33,46 +35,79 @@
       window.dashApp = this;
     }
 
-    // --- 1. Master PIN Authentication ---
-    initAuth() {
-      const isAuth = sessionStorage.getItem('emad_dash_authenticated') === 'true' ||
-                     sessionStorage.getItem('emad_master_authorized') === 'true';
-
+    // --- 1. Server-Enforced Manager Authentication ---
+    async initAuth() {
       const lockOverlay = document.getElementById('dashboard-lock-overlay');
-      if (isAuth) {
-        if (lockOverlay) lockOverlay.classList.remove('active');
-        this.loadDashboardData();
-      } else {
-        if (lockOverlay) lockOverlay.classList.add('active');
+      try {
+        const resp = await fetch(AUTH_LOGIN_ENDPOINT, {
+          method: 'GET',
+          credentials: 'same-origin',
+          cache: 'no-store'
+        });
+        if (resp.ok) {
+          const data = await resp.json();
+          if (data && data.authenticated && data.role === 'manager') {
+            if (lockOverlay) lockOverlay.classList.remove('active');
+            this.loadDashboardData();
+            return;
+          }
+        }
+      } catch (err) {
+        console.warn('Unable to verify manager session:', err);
       }
+      if (lockOverlay) lockOverlay.classList.add('active');
     }
 
-    enterDigit(digit) {
-      if (this.currentPin.length >= 4) return;
+    async enterDigit(digit) {
+      if (this.isSubmittingPin || this.currentPin.length >= 4) return;
       this.currentPin += digit;
       this.updatePinDots();
 
       if (this.currentPin.length === 4) {
-        if (this.currentPin === MASTER_PIN) {
-          sessionStorage.setItem('emad_dash_authenticated', 'true');
-          sessionStorage.setItem('emad_master_authorized', 'true');
-          const lockOverlay = document.getElementById('dashboard-lock-overlay');
-          if (lockOverlay) lockOverlay.classList.remove('active');
-          this.currentPin = '';
-          this.updatePinDots();
-          this.loadDashboardData();
-        } else {
-          const errEl = document.getElementById('dash-pin-error');
-          if (errEl) errEl.innerText = 'رمز الماستر غير صحيح، يرجى المحاولة ثانية';
+        this.isSubmittingPin = true;
+        const pinAttempt = this.currentPin;
+        const errEl = document.getElementById('dash-pin-error');
+        if (errEl) errEl.innerText = '';
+
+        try {
+          const resp = await fetch(AUTH_LOGIN_ENDPOINT, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ pin: pinAttempt, scope: 'manager' })
+          });
+
+          if (resp.ok) {
+            const lockOverlay = document.getElementById('dashboard-lock-overlay');
+            if (lockOverlay) lockOverlay.classList.remove('active');
+            this.currentPin = '';
+            this.updatePinDots();
+            this.loadDashboardData();
+          } else if (resp.status === 429) {
+            if (errEl) errEl.innerText = 'تم تجاوز عدد المحاولات المسموح، يرجى الانتظار والمحاولة لاحقاً';
+            setTimeout(() => {
+              this.clearPin();
+            }, 1200);
+          } else {
+            if (errEl) errEl.innerText = 'رمز الماستر غير صحيح، يرجى المحاولة ثانية';
+            setTimeout(() => {
+              this.clearPin();
+              if (errEl) errEl.innerText = '';
+            }, 800);
+          }
+        } catch (err) {
+          if (errEl) errEl.innerText = 'تعذر الاتصال بخادم التحقق، يرجى المحاولة ثانية';
           setTimeout(() => {
             this.clearPin();
-            if (errEl) errEl.innerText = '';
-          }, 800);
+          }, 1000);
+        } finally {
+          this.isSubmittingPin = false;
         }
       }
     }
 
     deleteDigit() {
+      if (this.isSubmittingPin) return;
       this.currentPin = this.currentPin.slice(0, -1);
       this.updatePinDots();
     }
@@ -95,8 +130,17 @@
       }
     }
 
-    lockDashboard() {
-      sessionStorage.removeItem('emad_dash_authenticated');
+    async lockDashboard() {
+      try {
+        await fetch(AUTH_LOGOUT_ENDPOINT, {
+          method: 'POST',
+          credentials: 'same-origin'
+        });
+      } catch (err) {
+        console.warn('Logout request failed:', err);
+      }
+      this.records = [];
+      this.filteredRecords = [];
       const lockOverlay = document.getElementById('dashboard-lock-overlay');
       if (lockOverlay) lockOverlay.classList.add('active');
       this.clearPin();
@@ -219,15 +263,24 @@
 
       let fetchedRecords = null;
 
-      // 1. Attempt Live Fetch from Google Apps Script
+      // 1. Live Fetch via Authenticated Cloudflare Pages Proxy
       try {
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 4500);
+        const timeoutId = setTimeout(() => controller.abort(), 8000);
 
-        const resp = await fetch(GOOGLE_WEBHOOK_URL + '?action=getLogs', {
+        const resp = await fetch(INSPECTIONS_ENDPOINT, {
+          method: 'GET',
+          credentials: 'same-origin',
+          cache: 'no-store',
           signal: controller.signal
         });
         clearTimeout(timeoutId);
+
+        if (resp.status === 401 || resp.status === 403) {
+          const lockOverlay = document.getElementById('dashboard-lock-overlay');
+          if (lockOverlay) lockOverlay.classList.add('active');
+          return;
+        }
 
         if (resp.ok) {
           const text = await resp.text();
@@ -246,7 +299,7 @@
           }
         }
       } catch (err) {
-        console.warn('Network fetch to Google Sheets timed out, using local storage cache');
+        console.warn('Network fetch to /api/inspections timed out, using local storage cache');
       }
 
       // 2. Read Local Audit Trail Logs
