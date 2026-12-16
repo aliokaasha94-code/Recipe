@@ -367,7 +367,7 @@
   </section>
 
   <!-- Single QR Modal -->
-  <div class="modal-overlay" id="qr-modal" onclick="if(event.target===this) closeQrModal()">
+  <div class="modal-overlay" id="qr-modal" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title" tabindex="-1" onclick="if(event.target===this) closeQrModal()">
     <div class="modal-content" style="max-width:440px; text-align:center;">
       <div class="modal-header">
         <h3 class="modal-title" id="qr-modal-title">كود QR للمحطة</h3>
@@ -392,11 +392,11 @@
   </div>
 
   <!-- Full Print Sheet Modal -->
-  <div class="modal-overlay" id="print-modal" onclick="if(event.target===this) closePrintModal()">
+  <div class="modal-overlay" id="print-modal" role="dialog" aria-modal="true" aria-labelledby="print-modal-title" tabindex="-1" onclick="if(event.target===this) closePrintModal()">
     <div class="modal-content" style="max-width:760px;">
       <div class="modal-header">
         <div style="display:flex; align-items:center; gap:8px;">
-          <h3 class="modal-title" style="margin:0;">شيت طباعة استيكرات المحطات الثلاث</h3>
+          <h3 class="modal-title" id="print-modal-title" style="margin:0;">شيت طباعة استيكرات المحطات الثلاث</h3>
         </div>
         <button class="modal-close" onclick="closePrintModal()" title="إغلاق النافذة (Esc)" aria-label="إغلاق النافذة">&times;</button>
       </div>
@@ -433,6 +433,7 @@
   </footer>
 
   <script src="shared/js/icons.js"></script>
+  <script src="shared/js/accessible-dialog.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <script>
     // Initialize Vector Icons
@@ -503,10 +504,22 @@
       dlBtn.download = `station_label_${stationId}.png`;
 
       modal.classList.add('open');
+      if (window.AccessibleDialogController) {
+        window.AccessibleDialogController.open(modal, {
+          labelledBy: 'qr-modal-title',
+          onClose: closeQrModal,
+        });
+      }
     }
 
     function closeQrModal() {
-      document.getElementById('qr-modal').classList.remove('open');
+      const modal = document.getElementById('qr-modal');
+      if (modal) {
+        modal.classList.remove('open');
+        if (window.AccessibleDialogController) {
+          window.AccessibleDialogController.close(modal);
+        }
+      }
     }
 
     function openPrintModal() {
@@ -532,10 +545,22 @@
       });
 
       modal.classList.add('open');
+      if (window.AccessibleDialogController) {
+        window.AccessibleDialogController.open(modal, {
+          labelledBy: 'print-modal-title',
+          onClose: closePrintModal,
+        });
+      }
     }
 
     function closePrintModal() {
-      document.getElementById('print-modal').classList.remove('open');
+      const modal = document.getElementById('print-modal');
+      if (modal) {
+        modal.classList.remove('open');
+        if (window.AccessibleDialogController) {
+          window.AccessibleDialogController.close(modal);
+        }
+      }
     }
 
     // Keyboard support (Escape key to dismiss active modals)

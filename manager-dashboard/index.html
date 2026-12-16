@@ -15,12 +15,12 @@
 <body>
 
   <!-- 1. MASTER PIN LOCK OVERLAY -->
-  <div id="dashboard-lock-overlay" class="dash-fullscreen-lock active">
+  <div id="dashboard-lock-overlay" class="dash-fullscreen-lock active" role="dialog" aria-modal="true" aria-labelledby="dashboard-lock-title" tabindex="-1">
     <div class="dash-lock-box">
       <div class="dash-lock-logo">
         <img src="../assets/emad-logo.png" alt="عماد أفندي" class="dash-logo-img" onerror="this.style.display='none'">
       </div>
-      <h2 class="dash-lock-title">لوحة إدارة عماد أفندي</h2>
+      <h2 id="dashboard-lock-title" class="dash-lock-title">لوحة إدارة عماد أفندي</h2>
       <p class="dash-lock-subtitle">أدخل رمز الدخول السري (Master PIN)</p>
 
       <div class="dash-pin-dots" id="dash-pin-dots">
@@ -336,6 +336,7 @@
 
   </div>
 
+  <script src="../shared/js/accessible-dialog.js"></script>
   <script src="app.js?v=3.1"></script>
 </body>
 </html>

@@ -40,10 +40,24 @@
 
       const lockOverlay = document.getElementById('dashboard-lock-overlay');
       if (isAuth) {
-        if (lockOverlay) lockOverlay.classList.remove('active');
+        if (lockOverlay) {
+          lockOverlay.classList.remove('active');
+          if (window.AccessibleDialogController) {
+            window.AccessibleDialogController.close(lockOverlay);
+          }
+        }
         this.loadDashboardData();
       } else {
-        if (lockOverlay) lockOverlay.classList.add('active');
+        if (lockOverlay) {
+          lockOverlay.classList.add('active');
+          if (window.AccessibleDialogController) {
+            window.AccessibleDialogController.open(lockOverlay, {
+              labelledBy: 'dashboard-lock-title',
+              closeOnEscape: false,
+              restoreFocus: false,
+            });
+          }
+        }
       }
     }
 
@@ -57,7 +71,12 @@
           sessionStorage.setItem('emad_dash_authenticated', 'true');
           sessionStorage.setItem('emad_master_authorized', 'true');
           const lockOverlay = document.getElementById('dashboard-lock-overlay');
-          if (lockOverlay) lockOverlay.classList.remove('active');
+          if (lockOverlay) {
+            lockOverlay.classList.remove('active');
+            if (window.AccessibleDialogController) {
+              window.AccessibleDialogController.close(lockOverlay);
+            }
+          }
           this.currentPin = '';
           this.updatePinDots();
           this.loadDashboardData();
@@ -98,7 +117,16 @@
     lockDashboard() {
       sessionStorage.removeItem('emad_dash_authenticated');
       const lockOverlay = document.getElementById('dashboard-lock-overlay');
-      if (lockOverlay) lockOverlay.classList.add('active');
+      if (lockOverlay) {
+        lockOverlay.classList.add('active');
+        if (window.AccessibleDialogController) {
+          window.AccessibleDialogController.open(lockOverlay, {
+            labelledBy: 'dashboard-lock-title',
+            closeOnEscape: false,
+            restoreFocus: false,
+          });
+        }
+      }
       this.clearPin();
     }
 

@@ -86,16 +86,16 @@
   </button>
 
   <!-- Recipe Detail Modal / Drawer -->
-  <div class="recipe-detail-modal" id="recipe-detail-modal" onclick="if(event.target===this) window.app.closeRecipeDetail()">
+  <div class="recipe-detail-modal" id="recipe-detail-modal" role="dialog" aria-modal="true" aria-label="تفاصيل الوصفة" tabindex="-1" onclick="if(event.target===this) window.app.closeRecipeDetail()">
     <div class="recipe-detail-sheet" id="recipe-detail-content"></div>
   </div>
 
   <!-- Checklist Modal -->
-  <div class="modal-overlay" id="checklist-modal" onclick="if(event.target===this) closeChecklistModal()">
+  <div class="modal-overlay" id="checklist-modal" role="dialog" aria-modal="true" aria-labelledby="checklist-modal-title" tabindex="-1" onclick="if(event.target===this) closeChecklistModal()">
     <div class="modal-content">
       <div class="modal-header">
-        <h3 class="modal-title">بروتوكول نظافة ومعايرة محطة الإسبريسو</h3>
-        <button class="modal-close" onclick="closeChecklistModal()" title="إغلاق">&times;</button>
+        <h3 id="checklist-modal-title" class="modal-title">بروتوكول نظافة ومعايرة محطة الإسبريسو</h3>
+        <button class="modal-close" onclick="closeChecklistModal()" title="إغلاق" aria-label="إغلاق">&times;</button>
       </div>
       <p style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:14px;">
         الالتزام بهذه المعايير يضمن حماية ماكينات الإسبريسو والمطاحن وثبات النكهة بنسبة 100%.
@@ -126,6 +126,7 @@
     </div>
   </div>
 
+  <script src="../shared/js/accessible-dialog.js"></script>
   <script src="drink-visuals.js?v=13.0"></script>
   <script src="app.js?v=17.0"></script>
   <script>

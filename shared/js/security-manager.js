@@ -146,13 +146,13 @@
         container.id = 'security-overlays-container';
         container.innerHTML = `
           <!-- A. QR LOCK OVERLAY -->
-          <div id="qr-lock-overlay" class="security-fullscreen-overlay">
+          <div id="qr-lock-overlay" class="security-fullscreen-overlay" role="dialog" aria-modal="true" aria-labelledby="qr-lock-title" tabindex="-1">
             <div class="security-card-box">
               <img src="assets/emad-logo.png" alt="عماد أفندي" class="security-brand-logo" onerror="this.style.display='none'">
               <div class="security-badge-icon">
                 <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M10 3v4"/><path d="M14 10h4"/><path d="M3 10h4"/><path d="M10 14v4"/><path d="M10 10h4"/></svg>
               </div>
-              <h3 class="security-card-title">الدخول مقيد بكود QR المحطة</h3>
+              <h3 id="qr-lock-title" class="security-card-title">الدخول مقيد بكود QR المحطة</h3>
               <p class="security-card-desc">
                 للحفاظ على سرية الريسيبي ومعايير التشغيل، يُسمح بالوصول حصرياً عبر مسح رمز الـ QR المطبوع على بار المحطة داخل الفرع.
               </p>
@@ -167,7 +167,7 @@
           </div>
 
           <!-- B. GPS SCANNING OVERLAY (Radar Pulse) -->
-          <div id="gps-checking-overlay" class="security-fullscreen-overlay">
+          <div id="gps-checking-overlay" class="security-fullscreen-overlay" role="dialog" aria-modal="true" aria-labelledby="gps-checking-title" tabindex="-1">
             <div class="security-card-box">
               <img src="assets/emad-logo.png" alt="عماد أفندي" class="security-brand-logo" onerror="this.style.display='none'">
               <div class="radar-pulse-wrap">
@@ -175,7 +175,7 @@
                 <div class="radar-ring"></div>
                 <div class="radar-center-dot"></div>
               </div>
-              <h3 class="security-card-title">فحص التواجد الجغرافي</h3>
+              <h3 id="gps-checking-title" class="security-card-title">فحص التواجد الجغرافي</h3>
               <p class="security-card-desc">
                 جاري التحقق من التواجد الجغرافي داخل فرع عماد أفندي عبر الأقمار الصناعية (GPS)...
               </p>
@@ -184,13 +184,13 @@
           </div>
 
           <!-- C. GPS GEOFENCE LOCK OVERLAY (Outside Branch Alert) -->
-          <div id="gps-lock-overlay" class="security-fullscreen-overlay">
+          <div id="gps-lock-overlay" class="security-fullscreen-overlay" role="dialog" aria-modal="true" aria-labelledby="gps-lock-title" tabindex="-1">
             <div class="security-card-box">
               <img src="assets/emad-logo.png" alt="عماد أفندي" class="security-brand-logo" onerror="this.style.display='none'">
               <div class="security-badge-icon alert">
                 <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
               </div>
-              <h3 class="security-card-title">⛔ الوصول محظور (خارج الفرع)</h3>
+              <h3 id="gps-lock-title" class="security-card-title">⛔ الوصول محظور (خارج الفرع)</h3>
               <p class="security-card-desc" id="gps-error-desc">
                 هذا النظام مشفر ومقيد جغرافياً ليعمل حصرياً داخل نطاق فرع عماد أفندي. لا يُسمح بتصفح الريسيبي من خارج الفرع.
               </p>
@@ -205,7 +205,7 @@
           </div>
 
           <!-- D. STATION PIN LOCK OVERLAY -->
-          <div id="pin-lock-overlay" class="security-fullscreen-overlay">
+          <div id="pin-lock-overlay" class="security-fullscreen-overlay" role="dialog" aria-modal="true" aria-labelledby="pin-station-title" tabindex="-1">
             <div class="security-card-box">
               <img src="assets/emad-logo.png" alt="عماد أفندي" class="security-brand-logo" onerror="this.style.display='none'">
               <h3 class="security-card-title" id="pin-station-title">${this.getStationTitle()}</h3>
@@ -238,11 +238,11 @@
           </div>
 
           <!-- E. MANAGER SETTINGS MODAL -->
-          <div id="manager-settings-modal" class="modal-overlay" onclick="if(event.target===this) window.EmadSecurity.closeManagerModal()">
+          <div id="manager-settings-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="manager-settings-title" tabindex="-1" onclick="if(event.target===this) window.EmadSecurity.closeManagerModal()">
             <div class="modal-content" style="max-width:440px;">
               <div class="modal-header">
-                <h3 class="modal-title">⚙️ لوحة حماية وأمان عماد أفندي</h3>
-                <button class="modal-close" onclick="window.EmadSecurity.closeManagerModal()">&times;</button>
+                <h3 id="manager-settings-title" class="modal-title">⚙️ لوحة حماية وأمان عماد أفندي</h3>
+                <button class="modal-close" aria-label="إغلاق" onclick="window.EmadSecurity.closeManagerModal()">&times;</button>
               </div>
               <div style="font-size:0.84rem; color:#cbd5e1; display:flex; flex-direction:column; gap:14px; margin-top:10px;">
                 
@@ -763,15 +763,33 @@
     showOverlay(id) {
       document.body.classList.remove('vault-unlocked');
       document.querySelectorAll('.security-fullscreen-overlay').forEach(el => {
-        el.classList.remove('active');
+        if (el.id !== id && el.classList.contains('active')) {
+          el.classList.remove('active');
+          if (window.AccessibleDialogController) {
+            window.AccessibleDialogController.close(el);
+          }
+        }
       });
       const el = document.getElementById(id);
-      if (el) el.classList.add('active');
+      if (el) {
+        el.classList.add('active');
+        if (window.AccessibleDialogController) {
+          window.AccessibleDialogController.open(el, {
+            closeOnEscape: false,
+            restoreFocus: false,
+          });
+        }
+      }
     }
 
     hideAllOverlays() {
       document.querySelectorAll('.security-fullscreen-overlay').forEach(el => {
-        el.classList.remove('active');
+        if (el.classList.contains('active')) {
+          el.classList.remove('active');
+          if (window.AccessibleDialogController) {
+            window.AccessibleDialogController.close(el);
+          }
+        }
       });
       document.body.classList.add('vault-unlocked');
     }
@@ -796,12 +814,26 @@
       if (coordsDisplay) {
         coordsDisplay.innerText = `${this.config.gps.lat.toFixed(5)}, ${this.config.gps.lng.toFixed(5)} (نطاق ${this.config.gps.radiusMeters}م)`;
       }
-      if (modal) modal.classList.add('open');
+      if (modal) {
+        modal.classList.add('open');
+        if (window.AccessibleDialogController) {
+          window.AccessibleDialogController.open(modal, {
+            labelledBy: 'manager-settings-title',
+            closeOnEscape: true,
+            onClose: () => this.closeManagerModal(),
+          });
+        }
+      }
     }
 
     closeManagerModal() {
       const modal = document.getElementById('manager-settings-modal');
-      if (modal) modal.classList.remove('open');
+      if (modal) {
+        modal.classList.remove('open');
+        if (window.AccessibleDialogController) {
+          window.AccessibleDialogController.close(modal);
+        }
+      }
     }
 
     calibrateCurrentGpsAsBranch() {

@@ -590,6 +590,13 @@ class StationApp {
     document.body.classList.add('modal-open');
     document.body.style.overflow = 'hidden';
 
+    if (window.AccessibleDialogController) {
+      window.AccessibleDialogController.open(modal, {
+        labelledBy: 'recipe-detail-title',
+        onClose: () => this.closeRecipeDetail(),
+      });
+    }
+
     // Push history state so Android hardware/system back button & swipe back gesture closes modal
     if (!history.state || !history.state.sopModalOpen) {
       history.pushState({ sopModalOpen: true, modalType: 'recipe-detail' }, '');
@@ -781,7 +788,7 @@ class StationApp {
           <div class="detail-art-wrap">
             ${svgIllustration}
           </div>
-          <h2 class="detail-drink-name">${modalPrimaryName}</h2>
+          <h2 id="recipe-detail-title" class="detail-drink-name">${modalPrimaryName}</h2>
           ${(() => {
             if (isAr) {
               const notes = item.notes || '';
@@ -839,6 +846,9 @@ class StationApp {
     if (modal) {
       modal.classList.remove('open');
       modal.style.background = '';
+      if (window.AccessibleDialogController) {
+        window.AccessibleDialogController.close(modal);
+      }
     }
     document.body.classList.remove('modal-open');
     document.body.style.overflow = '';
@@ -1192,6 +1202,12 @@ function openChecklistModal() {
     modal.classList.add('open');
     document.body.classList.add('modal-open');
     document.body.style.overflow = 'hidden';
+    if (window.AccessibleDialogController) {
+      window.AccessibleDialogController.open(modal, {
+        labelledBy: 'checklist-modal-title',
+        onClose: () => closeChecklistModal(),
+      });
+    }
     if (!history.state || !history.state.sopModalOpen) {
       history.pushState({ sopModalOpen: true, modalType: 'checklist' }, '');
     }
@@ -1204,6 +1220,9 @@ function closeChecklistModal(popHistory = true) {
     modal.classList.remove('open');
     document.body.classList.remove('modal-open');
     document.body.style.overflow = '';
+    if (window.AccessibleDialogController) {
+      window.AccessibleDialogController.close(modal);
+    }
   }
   if (popHistory && history.state && history.state.sopModalOpen) {
     history.back();
