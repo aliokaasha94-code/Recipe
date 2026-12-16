@@ -52,7 +52,7 @@ export async function onRequest(context) {
   // Search Engine Blacklist
   headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive, nosnippet');
   // Cache Prevention for Sensitive Dynamic Assets
-  if (pathname.endsWith('.html') || pathname.endsWith('.json') || pathname.includes('manager-dashboard')) {
+  if (pathname.endsWith('.html') || pathname.endsWith('.js') || pathname.endsWith('.json') || pathname.includes('manager-dashboard') || pathname.startsWith('/api/')) {
     headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
     headers.set('Pragma', 'no-cache');
   }

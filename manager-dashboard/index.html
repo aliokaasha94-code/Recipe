@@ -14,41 +14,7 @@
 </head>
 <body>
 
-  <!-- 1. MASTER PIN LOCK OVERLAY -->
-  <div id="dashboard-lock-overlay" class="dash-fullscreen-lock active">
-    <div class="dash-lock-box">
-      <div class="dash-lock-logo">
-        <img src="../assets/emad-logo.png" alt="عماد أفندي" class="dash-logo-img" onerror="this.style.display='none'">
-      </div>
-      <h2 class="dash-lock-title">لوحة إدارة عماد أفندي</h2>
-      <p class="dash-lock-subtitle">أدخل رمز الدخول السري (Master PIN)</p>
-
-      <div class="dash-pin-dots" id="dash-pin-dots">
-        <div class="dash-dot" id="ddot-0"></div>
-        <div class="dash-dot" id="ddot-1"></div>
-        <div class="dash-dot" id="ddot-2"></div>
-        <div class="dash-dot" id="ddot-3"></div>
-      </div>
-
-      <div class="dash-keypad-grid">
-        <button class="dash-key" onclick="window.dashApp.enterDigit('1')">1</button>
-        <button class="dash-key" onclick="window.dashApp.enterDigit('2')">2</button>
-        <button class="dash-key" onclick="window.dashApp.enterDigit('3')">3</button>
-        <button class="dash-key" onclick="window.dashApp.enterDigit('4')">4</button>
-        <button class="dash-key" onclick="window.dashApp.enterDigit('5')">5</button>
-        <button class="dash-key" onclick="window.dashApp.enterDigit('6')">6</button>
-        <button class="dash-key" onclick="window.dashApp.enterDigit('7')">7</button>
-        <button class="dash-key" onclick="window.dashApp.enterDigit('8')">8</button>
-        <button class="dash-key" onclick="window.dashApp.enterDigit('9')">9</button>
-        <button class="dash-key action" onclick="window.dashApp.clearPin()">مسح</button>
-        <button class="dash-key" onclick="window.dashApp.enterDigit('0')">0</button>
-        <button class="dash-key action" onclick="window.dashApp.deleteDigit()">⌫</button>
-      </div>
-      <div id="dash-pin-error" class="dash-pin-error"></div>
-    </div>
-  </div>
-
-  <!-- 2. MAIN DASHBOARD APPLICATION -->
+  <!-- MAIN DASHBOARD APPLICATION (Protected by Cloudflare Access Manager Policy) -->
   <div class="dash-app-container">
     
     <!-- Top Simple Header -->
@@ -76,10 +42,10 @@
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
           <span>شيت جوجل</span>
         </a>
-        <a href="../1-espresso-station/?qr=espresso" class="dash-btn-stations">
+        <a href="../1-espresso-station/" class="dash-btn-stations">
           <span>الريسيبي ☕</span>
         </a>
-        <button class="dash-btn-lock" onclick="window.dashApp.lockDashboard()" title="قفل الشاشة">
+        <button class="dash-btn-lock" onclick="window.dashApp.lockDashboard()" title="تسجيل الخروج (Cloudflare Access)">
           🔒
         </button>
       </div>
@@ -185,7 +151,7 @@
             <span class="station-icon">☕</span>
             <div>
               <h3 class="station-title">محطة الإسبريسو والفلتر</h3>
-              <span class="station-pin-hint">PIN: 1010</span>
+              <span class="station-pin-hint">SSO • Zero Trust</span>
             </div>
           </div>
           <span class="station-live-badge pending" id="badge-espresso">بانتظار الفحص</span>
@@ -213,7 +179,7 @@
             <span class="station-icon">🫖</span>
             <div>
               <h3 class="station-title">محطة القهوة التراثية والشاي</h3>
-              <span class="station-pin-hint">PIN: 2020</span>
+              <span class="station-pin-hint">SSO • Zero Trust</span>
             </div>
           </div>
           <span class="station-live-badge pending" id="badge-traditional">بانتظار الفحص</span>
@@ -241,7 +207,7 @@
             <span class="station-icon">🍹</span>
             <div>
               <h3 class="station-title">محطة الباك بار والحلويات</h3>
-              <span class="station-pin-hint">PIN: 3030</span>
+              <span class="station-pin-hint">SSO • Zero Trust</span>
             </div>
           </div>
           <span class="station-live-badge pending" id="badge-backbar">بانتظار الفحص</span>

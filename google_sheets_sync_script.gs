@@ -7,12 +7,62 @@
  * =========================================================================
  */
 
+/**
+ * مقارنة آمنة بزمن ثابت للتحقق من المفتاح السري المشترك
+ */
+function constantTimeEqual(a, b) {
+  if (typeof a !== "string" || typeof b !== "string") {
+    return false;
+  }
+  var mismatch = a.length === b.length ? 0 : 1;
+  var maxLen = Math.max(a.length, b.length);
+  for (var i = 0; i < maxLen; i++) {
+    var ca = i < a.length ? a.charCodeAt(i) : 0;
+    var cb = i < b.length ? b.charCodeAt(i) : 0;
+    mismatch |= ca ^ cb;
+  }
+  return mismatch === 0;
+}
+
+/**
+ * التحقق من المفتاح السري المشترك المخزن في Script Properties
+ * يرفض كافة الطلبات تلقائياً (Fail-Closed) إذا لم يكن المفتاح مُعداً أو غير مطابق
+ */
+function isAuthorizedRequest(providedSecret) {
+  var expectedSecret = PropertiesService.getScriptProperties().getProperty("API_SHARED_SECRET");
+  if (!expectedSecret || typeof expectedSecret !== "string" || expectedSecret.length === 0) {
+    return false;
+  }
+  if (!providedSecret || typeof providedSecret !== "string" || providedSecret.length === 0) {
+    return false;
+  }
+  return constantTimeEqual(providedSecret, expectedSecret);
+}
+
+function unauthorizedResponse() {
+  return ContentService.createTextOutput(JSON.stringify({
+    status: "error",
+    code: 401,
+    message: "Unauthorized: missing or invalid API shared secret"
+  })).setMimeType(ContentService.MimeType.JSON);
+}
+
 function doPost(e) {
   try {
+    if (!e || !e.postData || !e.postData.contents) {
+      return unauthorizedResponse();
+    }
+
+    var data = JSON.parse(e.postData.contents);
+    var providedSecret = (data && typeof data.secret === "string" ? data.secret : "") ||
+                         (e.parameter && typeof e.parameter.secret === "string" ? e.parameter.secret : "");
+
+    if (!isAuthorizedRequest(providedSecret)) {
+      return unauthorizedResponse();
+    }
+
     var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
     setupSheetHeader(sheet);
-    
-    var data = JSON.parse(e.postData.contents);
     var now = new Date();
     
     // 1. حساب اليوم، التاريخ، الوقت، والشفت بتوقيت مصر (GMT+2)
@@ -102,6 +152,11 @@ function doPost(e) {
  */
 function doGet(e) {
   try {
+    var providedSecret = (e && e.parameter && typeof e.parameter.secret === "string") ? e.parameter.secret : "";
+    if (!isAuthorizedRequest(providedSecret)) {
+      return unauthorizedResponse();
+    }
+
     var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
     var lastRow = sheet.getLastRow();
     

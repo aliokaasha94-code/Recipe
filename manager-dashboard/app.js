@@ -8,12 +8,10 @@
 (function () {
   'use strict';
 
-  const GOOGLE_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbz4dgFH2gq687-E69yI3wqDOlfrKFVtx939qmW0S9XCfz14h_qF9zuEqEIcVl4NOYs-cA/exec';
-  const MASTER_PIN = '9999';
+  const INSPECTIONS_API_URL = '/api/inspections';
 
   class EmadDashboardApp {
     constructor() {
-      this.currentPin = '';
       this.records = [];
       this.filteredRecords = [];
       this.sheetUrl = null;
@@ -28,78 +26,15 @@
     }
 
     init() {
-      this.initAuth();
       this.startClock();
+      this.loadDashboardData();
       window.dashApp = this;
     }
 
-    // --- 1. Master PIN Authentication ---
-    initAuth() {
-      const isAuth = sessionStorage.getItem('emad_dash_authenticated') === 'true' ||
-                     sessionStorage.getItem('emad_master_authorized') === 'true';
-
-      const lockOverlay = document.getElementById('dashboard-lock-overlay');
-      if (isAuth) {
-        if (lockOverlay) lockOverlay.classList.remove('active');
-        this.loadDashboardData();
-      } else {
-        if (lockOverlay) lockOverlay.classList.add('active');
-      }
-    }
-
-    enterDigit(digit) {
-      if (this.currentPin.length >= 4) return;
-      this.currentPin += digit;
-      this.updatePinDots();
-
-      if (this.currentPin.length === 4) {
-        if (this.currentPin === MASTER_PIN) {
-          sessionStorage.setItem('emad_dash_authenticated', 'true');
-          sessionStorage.setItem('emad_master_authorized', 'true');
-          const lockOverlay = document.getElementById('dashboard-lock-overlay');
-          if (lockOverlay) lockOverlay.classList.remove('active');
-          this.currentPin = '';
-          this.updatePinDots();
-          this.loadDashboardData();
-        } else {
-          const errEl = document.getElementById('dash-pin-error');
-          if (errEl) errEl.innerText = 'رمز الماستر غير صحيح، يرجى المحاولة ثانية';
-          setTimeout(() => {
-            this.clearPin();
-            if (errEl) errEl.innerText = '';
-          }, 800);
-        }
-      }
-    }
-
-    deleteDigit() {
-      this.currentPin = this.currentPin.slice(0, -1);
-      this.updatePinDots();
-    }
-
-    clearPin() {
-      this.currentPin = '';
-      this.updatePinDots();
-    }
-
-    updatePinDots() {
-      for (let i = 0; i < 4; i++) {
-        const dot = document.getElementById(`ddot-${i}`);
-        if (dot) {
-          if (i < this.currentPin.length) {
-            dot.classList.add('filled');
-          } else {
-            dot.classList.remove('filled');
-          }
-        }
-      }
-    }
-
+    // --- 1. Cloudflare Access Session Control ---
     lockDashboard() {
-      sessionStorage.removeItem('emad_dash_authenticated');
-      const lockOverlay = document.getElementById('dashboard-lock-overlay');
-      if (lockOverlay) lockOverlay.classList.add('active');
-      this.clearPin();
+      // Terminate Cloudflare Access Zero Trust session at the edge
+      window.location.href = '/cdn-cgi/access/logout';
     }
 
     // --- 2. Live Clock & 3-Shifts Intelligence ---
@@ -219,15 +154,31 @@
 
       let fetchedRecords = null;
 
-      // 1. Attempt Live Fetch from Google Apps Script
+      // 1. Attempt Live Fetch from authenticated Cloudflare Pages Function proxy
       try {
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 4500);
+        const timeoutId = setTimeout(() => controller.abort(), 8000);
 
-        const resp = await fetch(GOOGLE_WEBHOOK_URL + '?action=getLogs', {
+        const resp = await fetch(INSPECTIONS_API_URL, {
+          method: 'GET',
+          credentials: 'same-origin',
+          headers: { Accept: 'application/json' },
           signal: controller.signal
         });
         clearTimeout(timeoutId);
+
+        if (resp.status === 401 || resp.status === 403) {
+          if (container) {
+            container.innerHTML = `
+              <div style="text-align:center; padding:36px 20px; color:var(--text-muted);">
+                <div style="font-size:2rem; margin-bottom:8px;">🔒</div>
+                <p style="font-size:0.92rem; font-weight:700; margin-bottom:10px;">يلزم تسجيل الدخول عبر Cloudflare Access لعرض سجلات الإدارة</p>
+                <button class="dash-btn-refresh" style="margin:0 auto;" onclick="window.location.reload()">إعادة المصادقة</button>
+              </div>
+            `;
+          }
+          return;
+        }
 
         if (resp.ok) {
           const text = await resp.text();
@@ -246,7 +197,7 @@
           }
         }
       } catch (err) {
-        console.warn('Network fetch to Google Sheets timed out, using local storage cache');
+        console.warn('Network fetch to /api/inspections timed out, using local storage cache');
       }
 
       // 2. Read Local Audit Trail Logs
