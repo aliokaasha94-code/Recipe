@@ -13,40 +13,7 @@
   <link rel="stylesheet" href="style.css?v=3.1">
 </head>
 <body>
-
-  <!-- 1. MASTER PIN LOCK OVERLAY -->
-  <dialog id="dashboard-lock-overlay" class="dash-fullscreen-lock" aria-labelledby="dash-lock-title">
-    <div class="dash-lock-box">
-      <div class="dash-lock-logo">
-        <img src="../assets/emad-logo.png" alt="عماد أفندي" class="dash-logo-img" onerror="this.style.display='none'">
-      </div>
-      <h2 id="dash-lock-title" class="dash-lock-title">لوحة إدارة عماد أفندي</h2>
-      <p class="dash-lock-subtitle">أدخل رمز الدخول السري (Master PIN)</p>
-
-      <div class="dash-pin-dots" id="dash-pin-dots" aria-hidden="true">
-        <div class="dash-dot" id="ddot-0"></div>
-        <div class="dash-dot" id="ddot-1"></div>
-        <div class="dash-dot" id="ddot-2"></div>
-        <div class="dash-dot" id="ddot-3"></div>
-      </div>
-
-      <div class="dash-keypad-grid">
-        <button type="button" class="dash-key" onclick="window.dashApp.enterDigit('1')">1</button>
-        <button type="button" class="dash-key" onclick="window.dashApp.enterDigit('2')">2</button>
-        <button type="button" class="dash-key" onclick="window.dashApp.enterDigit('3')">3</button>
-        <button type="button" class="dash-key" onclick="window.dashApp.enterDigit('4')">4</button>
-        <button type="button" class="dash-key" onclick="window.dashApp.enterDigit('5')">5</button>
-        <button type="button" class="dash-key" onclick="window.dashApp.enterDigit('6')">6</button>
-        <button type="button" class="dash-key" onclick="window.dashApp.enterDigit('7')">7</button>
-        <button type="button" class="dash-key" onclick="window.dashApp.enterDigit('8')">8</button>
-        <button type="button" class="dash-key" onclick="window.dashApp.enterDigit('9')">9</button>
-        <button type="button" class="dash-key action" onclick="window.dashApp.clearPin()">مسح</button>
-        <button type="button" class="dash-key" onclick="window.dashApp.enterDigit('0')">0</button>
-        <button type="button" class="dash-key action" aria-label="حذف رقم" onclick="window.dashApp.deleteDigit()">⌫</button>
-      </div>
-      <div id="dash-pin-error" class="dash-pin-error" role="alert" aria-live="polite"></div>
-    </div>
-  </dialog>
+  <a class="skip-link" href="#main-content">تخطي إلى المحتوى الرئيسي</a>
 
   <!-- 2. MAIN DASHBOARD APPLICATION -->
   <div class="dash-app-container">
@@ -85,6 +52,7 @@
       </div>
     </header>
 
+    <main id="main-content" tabindex="-1">
     <!-- SECTION 1: Current Shift & 3-Shift Overview -->
     <section class="dash-shifts-overview">
       <div class="shifts-overview-title-wrap">
@@ -323,6 +291,7 @@
       </div>
 
     </section>
+    </main>
 
     <!-- Footer System Status Bar -->
     <footer class="dash-footer">
@@ -335,6 +304,40 @@
     </footer>
 
   </div>
+
+  <!-- 1. MASTER PIN LOCK OVERLAY -->
+  <dialog id="dashboard-lock-overlay" class="dash-fullscreen-lock" aria-labelledby="dash-lock-title">
+    <div class="dash-lock-box">
+      <div class="dash-lock-logo">
+        <img src="../assets/emad-logo.png" alt="عماد أفندي" class="dash-logo-img" onerror="this.style.display='none'">
+      </div>
+      <h2 id="dash-lock-title" class="dash-lock-title">لوحة إدارة عماد أفندي</h2>
+      <p class="dash-lock-subtitle">أدخل رمز الدخول السري (Master PIN)</p>
+
+      <div class="dash-pin-dots" id="dash-pin-dots" aria-hidden="true">
+        <div class="dash-dot" id="ddot-0"></div>
+        <div class="dash-dot" id="ddot-1"></div>
+        <div class="dash-dot" id="ddot-2"></div>
+        <div class="dash-dot" id="ddot-3"></div>
+      </div>
+
+      <div class="dash-keypad-grid">
+        <button type="button" class="dash-key" onclick="window.dashApp.enterDigit('1')">1</button>
+        <button type="button" class="dash-key" onclick="window.dashApp.enterDigit('2')">2</button>
+        <button type="button" class="dash-key" onclick="window.dashApp.enterDigit('3')">3</button>
+        <button type="button" class="dash-key" onclick="window.dashApp.enterDigit('4')">4</button>
+        <button type="button" class="dash-key" onclick="window.dashApp.enterDigit('5')">5</button>
+        <button type="button" class="dash-key" onclick="window.dashApp.enterDigit('6')">6</button>
+        <button type="button" class="dash-key" onclick="window.dashApp.enterDigit('7')">7</button>
+        <button type="button" class="dash-key" onclick="window.dashApp.enterDigit('8')">8</button>
+        <button type="button" class="dash-key" onclick="window.dashApp.enterDigit('9')">9</button>
+        <button type="button" class="dash-key action" onclick="window.dashApp.clearPin()">مسح</button>
+        <button type="button" class="dash-key" onclick="window.dashApp.enterDigit('0')">0</button>
+        <button type="button" class="dash-key action" aria-label="حذف رقم" onclick="window.dashApp.deleteDigit()">⌫</button>
+      </div>
+      <div id="dash-pin-error" class="dash-pin-error" role="alert" aria-live="polite"></div>
+    </div>
+  </dialog>
 
   <script src="app.js?v=3.1"></script>
 </body>
