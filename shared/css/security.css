@@ -30,6 +30,38 @@ button, a, input, .card, .drink-card, .btn-detail-view, .menu-cat-pill, .sop-ste
   pointer-events: auto !important;
 }
 
+/* Shared Accessible Skip Link for station pages */
+.skip-link {
+  position: fixed;
+  inset-block-start: 0.75rem;
+  inset-inline-start: 0.75rem;
+  z-index: 9999;
+  padding: 0.65rem 1.1rem;
+  border-radius: 0.75rem;
+  background: #d4af37;
+  color: #07080a;
+  font-weight: 800;
+  font-size: 0.875rem;
+  text-decoration: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+  transform: translateY(-200%);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skip-link:focus,
+.skip-link:focus-visible {
+  transform: translateY(0);
+  clip-path: none;
+  outline: 3px solid #ffffff;
+  outline-offset: 2px;
+}
+#main-content {
+  scroll-margin-top: 6rem;
+}
+#main-content:focus {
+  outline: none;
+}
+
 /* --- 2. Forensic Dynamic Watermark Pattern Overlay (High Contrast & Visible) --- */
 .forensic-watermark-overlay {
   position: fixed;

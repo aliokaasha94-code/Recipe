@@ -125,6 +125,7 @@
       if (!document.getElementById('anti-capture-curtain')) {
         const curtain = document.createElement('div');
         curtain.id = 'anti-capture-curtain';
+        curtain.setAttribute('aria-hidden', 'true');
         curtain.innerHTML = `
           <img src="assets/emad-logo.png" alt="عماد أفندي" class="curtain-logo" onerror="this.style.display='none'">
           <div class="curtain-msg">🔒 محتوى محمي • كافيه ومحمصة عماد أفندي<br><span style="font-size:0.8rem; color:#94a3b8; font-weight:500;">يُحظر تصوير أو نسخ الريسيبي والمعايير</span></div>
@@ -137,6 +138,7 @@
         const watermark = document.createElement('div');
         watermark.id = 'forensic-watermark-overlay';
         watermark.className = 'forensic-watermark-overlay';
+        watermark.setAttribute('aria-hidden', 'true');
         document.body.appendChild(watermark);
         this.updateWatermarkStamps();
         if (this.watermarkInterval) clearInterval(this.watermarkInterval);
