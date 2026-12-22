@@ -17,7 +17,12 @@
   --bg-pill-inactive: #000000;
 
   /* Luxury Gold Borders */
-  --border-gold: rgba(212, 175, 55, 0.4);
+  --control-border-default: #78716C;
+  --control-border-strong: #8C857B;
+  --control-border-gold: rgba(212, 175, 55, 0.65);
+  --control-border-emerald: rgba(34, 197, 94, 0.65);
+  --control-border-danger: #F87171;
+  --border-gold: var(--control-border-gold);
   --border-gold-bright: #d4af37;
   --border-subtle: rgba(255, 255, 255, 0.14);
 
@@ -227,7 +232,7 @@ body:has(.modal-overlay.open) .brand-header {
 .search-box {
   width: 100%;
   background: #0d0f15;
-  border: 1.5px solid rgba(212, 175, 55, 0.35);
+  border: 1.5px solid var(--control-border-gold);
   border-radius: var(--radius-full);
   padding: 9px 16px 9px 42px;
   color: #ffffff;
@@ -287,7 +292,7 @@ html[dir="ltr"] .search-icon-pos {
   scroll-snap-align: start;
   white-space: nowrap;
   background: #0f121a;
-  border: 2px solid rgba(212, 175, 55, 0.38);
+  border: 2px solid var(--control-border-gold);
   color: #ffffff;
   padding: 10px 22px;
   min-height: 46px;
@@ -306,7 +311,7 @@ html[dir="ltr"] .search-icon-pos {
 }
 
 .menu-cat-pill:hover {
-  border-color: rgba(212, 175, 55, 0.5);
+  border-color: var(--gold-primary);
   background: #161a26;
 }
 
@@ -1370,7 +1375,7 @@ html[dir="ltr"] .protocol-summary-bar {
   margin: 14px auto 18px;
   padding: 5px;
   background: #090b10;
-  border: 1.5px solid rgba(212, 175, 55, 0.35);
+  border: 1.5px solid var(--control-border-gold);
   border-radius: var(--radius-full);
   box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.85), 0 4px 16px rgba(0, 0, 0, 0.6);
   width: 100%;

@@ -8,7 +8,12 @@
   --bg-surface: #090b10;
   --bg-card: rgba(13, 16, 24, 0.88);
   --bg-card-hover: rgba(20, 25, 38, 0.96);
-  --border-gold: rgba(212, 175, 55, 0.28);
+  --control-border-default: #78716C;
+  --control-border-strong: #8C857B;
+  --control-border-gold: rgba(212, 175, 55, 0.65);
+  --control-border-emerald: rgba(34, 197, 94, 0.65);
+  --control-border-danger: #F87171;
+  --border-gold: var(--control-border-gold);
   --border-gold-bright: rgba(212, 175, 55, 0.65);
   --gold-primary: #d4af37;
   --gold-bright: #ffd700;
@@ -203,7 +208,7 @@ dialog.dash-fullscreen-lock::backdrop {
 .dash-key {
   height: 54px;
   background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--control-border-default);
   border-radius: 16px;
   color: #ffffff;
   font-family: var(--font-en);
@@ -214,6 +219,12 @@ dialog.dash-fullscreen-lock::backdrop {
   justify-content: center;
   cursor: pointer;
   transition: all 0.15s ease;
+}
+
+.dash-key:focus-visible {
+  outline: 2px solid var(--gold-primary);
+  outline-offset: 2px;
+  border-color: var(--control-border-strong);
 }
 
 .dash-key:hover {
@@ -328,7 +339,7 @@ dialog.dash-fullscreen-lock::backdrop {
 
 .dash-btn-refresh {
   background: rgba(212, 175, 55, 0.12);
-  border: 1px solid var(--border-gold);
+  border: 1px solid var(--control-border-gold);
   color: var(--gold-bright);
 }
 
@@ -339,7 +350,7 @@ dialog.dash-fullscreen-lock::backdrop {
 
 .dash-btn-sheet {
   background: rgba(34, 197, 94, 0.12);
-  border: 1px solid rgba(34, 197, 94, 0.35);
+  border: 1px solid var(--control-border-emerald);
   color: #4ade80;
 }
 
@@ -350,7 +361,7 @@ dialog.dash-fullscreen-lock::backdrop {
 
 .dash-btn-stations {
   background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--control-border-default);
   color: #ffffff;
 }
 
@@ -364,13 +375,23 @@ dialog.dash-fullscreen-lock::backdrop {
   height: 38px;
   border-radius: var(--radius-sm);
   background: rgba(239, 68, 68, 0.1);
-  border: 1px solid rgba(239, 68, 68, 0.25);
+  border: 1px solid var(--control-border-danger);
   color: var(--red-crimson);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   transition: all 0.2s;
+}
+
+.dash-btn-refresh:focus-visible,
+.dash-btn-sheet:focus-visible,
+.dash-btn-stations:focus-visible,
+.dash-btn-lock:focus-visible,
+.date-tab-btn:focus-visible,
+.log-toggle-btn:focus-visible {
+  outline: 2px solid var(--gold-primary);
+  outline-offset: 2px;
 }
 
 .dash-btn-lock:hover {
@@ -691,7 +712,7 @@ dialog.dash-fullscreen-lock::backdrop {
 
 .date-tab-btn {
   background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(212, 175, 55, 0.28);
+  border: 1px solid var(--control-border-gold);
   color: var(--text-secondary);
   padding: 6px 14px;
   border-radius: 20px;
@@ -728,15 +749,29 @@ dialog.dash-fullscreen-lock::backdrop {
   color: var(--text-muted);
 }
 
-.dash-date-picker {
-  background: transparent;
-  border: none;
+.dash-date-picker,
+#filter-custom-date {
+  background: #080a0f;
+  border: 1px solid var(--control-border-gold);
+  border-radius: var(--radius-sm);
+  padding: 4px 8px;
   color: var(--gold-bright);
   font-family: var(--font-en);
   font-size: 0.82rem;
   font-weight: 700;
   outline: none;
   cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.dash-date-picker:focus,
+.dash-date-picker:focus-visible,
+#filter-custom-date:focus,
+#filter-custom-date:focus-visible {
+  border-color: var(--gold-bright);
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.45);
 }
 
 .dash-date-picker::-webkit-calendar-picker-indicator {
@@ -774,20 +809,24 @@ dialog.dash-fullscreen-lock::backdrop {
 .dash-search-input {
   width: 100%;
   background: #080a0f;
-  border: 1px solid var(--border-gold);
+  border: 1px solid var(--control-border-gold);
   border-radius: var(--radius-sm);
   padding: 8px 12px;
   color: #ffffff;
   font-family: var(--font-ar);
   font-size: 0.82rem;
   outline: none;
-  transition: border-color 0.2s;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 .dash-select:focus,
-.dash-search-input:focus {
+.dash-select:focus-visible,
+.dash-search-input:focus,
+.dash-search-input:focus-visible {
   border-color: var(--gold-bright);
-  box-shadow: 0 0 10px var(--gold-glow);
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.45), 0 0 10px var(--gold-glow);
 }
 
 /* Card details toggle */
@@ -800,7 +839,7 @@ dialog.dash-fullscreen-lock::backdrop {
 
 .log-toggle-btn {
   background: transparent;
-  border: 1px dashed rgba(212, 175, 55, 0.45);
+  border: 1px dashed var(--control-border-gold);
   color: var(--gold-bright);
   padding: 4px 12px;
   border-radius: 6px;

@@ -17,7 +17,12 @@
   --bg-pill-inactive: #000000;
 
   /* Luxury Gold Borders */
-  --border-gold: rgba(212, 175, 55, 0.4);
+  --control-border-default: #78716C;
+  --control-border-strong: #8C857B;
+  --control-border-gold: rgba(212, 175, 55, 0.65);
+  --control-border-emerald: rgba(34, 197, 94, 0.65);
+  --control-border-danger: #F87171;
+  --border-gold: var(--control-border-gold);
   --border-gold-bright: #d4af37;
   --border-subtle: rgba(255, 255, 255, 0.14);
 
@@ -162,7 +167,7 @@ body {
 
 .btn-header-link {
   background: #15181f;
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--control-border-default);
   color: var(--text-secondary);
   font-family: var(--font-arabic);
   font-size: 0.78rem;
@@ -227,7 +232,7 @@ body {
 .search-box {
   width: 100%;
   background: #0f1217;
-  border: 1.5px solid rgba(212, 175, 55, 0.35);
+  border: 1.5px solid var(--control-border-gold);
   border-radius: var(--radius-md);
   padding: 12px 16px 12px 42px;
   color: #ffffff;
@@ -237,9 +242,12 @@ body {
   transition: all 0.25s ease;
 }
 
-.search-box:focus {
+.search-box:focus,
+.search-box:focus-visible {
   border-color: var(--gold-bright);
-  box-shadow: 0 0 16px var(--gold-glow);
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.4), 0 0 16px var(--gold-glow);
   background: #141820;
 }
 
@@ -270,7 +278,7 @@ body {
 .menu-cat-pill {
   white-space: nowrap;
   background: #000000;
-  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  border: 1.5px solid var(--control-border-default);
   color: #ffffff;
   padding: 8px 16px;
   border-radius: var(--radius-full);
