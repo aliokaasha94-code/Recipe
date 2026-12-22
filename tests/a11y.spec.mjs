@@ -45,7 +45,7 @@ function startStaticServer(dir) {
 
 async function runAxe(page, label) {
   const results = await new AxeBuilder({ page })
-    .withRules(['label', 'select-name', 'form-field-multiple-labels', 'aria-input-field-name', 'meta-viewport'])
+    .withRules(['label', 'select-name', 'form-field-multiple-labels', 'aria-input-field-name', 'meta-viewport', 'autocomplete-valid'])
     .analyze();
   if (results.violations.length > 0) {
     console.error(`[FAIL] ${label} had ${results.violations.length} axe violation(s):`);
@@ -198,6 +198,44 @@ async function assertNonTextContrast(page, label, minRatio = 3.0) {
   return 0;
 }
 
+const STATION_AUTOCOMPLETE = {
+  '#checklist-inspector-name': 'name'
+};
+
+const STATION_ROUTES = new Set([
+  '/1-espresso-station/index.html',
+  '/2-traditional-station/index.html',
+  '/3-backbar-station/index.html'
+]);
+
+async function assertAutocompleteTokens(page, label, expectedMap) {
+  const failures = await page.evaluate((map) => {
+    const errs = [];
+    for (const [selector, expected] of Object.entries(map)) {
+      const el = document.querySelector(selector);
+      if (!el) {
+        errs.push(`${selector}: element not found`);
+        continue;
+      }
+      const actual = (el.getAttribute('autocomplete') || '').trim();
+      if (!actual || actual.toLowerCase() === 'off' || actual !== expected) {
+        errs.push(`${selector}: expected autocomplete="${expected}", got "${actual || '(missing)'}"`);
+      }
+    }
+    return errs;
+  }, expectedMap);
+
+  if (failures.length > 0) {
+    console.error(`[FAIL] ${label} autocomplete token check failed:`);
+    for (const f of failures) {
+      console.error(`  - ${f}`);
+    }
+    return failures.length;
+  }
+  console.log(`[PASS] ${label}: all ${Object.keys(expectedMap).length} personal-data autocomplete tokens verified`);
+  return 0;
+}
+
 const { server, baseUrl } = await startStaticServer(rootDir);
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_PATH || undefined,
@@ -223,6 +261,13 @@ try {
     await page.waitForTimeout(300);
     totalViolations += await runAxe(page, `Recipe: ${route}`);
     totalViolations += await assertNonTextContrast(page, `Recipe: ${route}`);
+    if (STATION_ROUTES.has(route)) {
+      totalViolations += await assertAutocompleteTokens(
+        page,
+        `Recipe: ${route}`,
+        STATION_AUTOCOMPLETE
+      );
+    }
   }
 
   // Also test the dynamically injected security manager settings modal on espresso station
