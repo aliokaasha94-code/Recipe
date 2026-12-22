@@ -221,6 +221,7 @@
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">تخطي إلى المحتوى الرئيسي</a>
 
   <!-- Top Sticky Header -->
   <header class="brand-header">
@@ -243,6 +244,7 @@
     </div>
   </header>
 
+  <main id="main-content" tabindex="-1">
   <!-- Hero Header -->
   <section class="hub-hero">
     <div class="hub-logo-container">
@@ -259,7 +261,7 @@
   </section>
 
   <!-- 3 Stations Grid -->
-  <main class="stations-grid">
+  <div class="stations-grid">
 
     <!-- Station 1: Espresso Bar -->
     <div class="station-hub-card">
@@ -348,14 +350,14 @@
       </div>
     </div>
 
-  </main>
+  </div>
 
   <!-- Print Sheet Banner -->
   <section class="print-banner">
     <div>
-      <h3 style="color:var(--gold-bright); font-size:1.15rem; margin-bottom:4px; font-weight:800;">
+      <h2 style="color:var(--gold-bright); font-size:1.15rem; margin-bottom:4px; font-weight:800;">
         استيكرات البار المقاومة للماء والحرارة (QR Labels)
-      </h3>
+      </h2>
       <p style="color:var(--text-secondary); font-size:0.84rem;">
         أكواد QR معملية ثابتة عالية الدقة، جاهزة للطباعة على الفينيل أو وضعها داخل ستاندات أكريليك أنيقة عند كل محطة.
       </p>
@@ -365,6 +367,7 @@
       <span>معاينة شيت الطباعة</span>
     </button>
   </section>
+  </main>
 
   <!-- Single QR Modal -->
   <dialog class="modal-overlay" id="qr-modal" aria-labelledby="qr-modal-title" onclick="if(event.target===this) closeQrModal()">

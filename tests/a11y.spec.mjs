@@ -43,9 +43,26 @@ function startStaticServer(dir) {
   });
 }
 
+const AXE_RULES = [
+  'label',
+  'select-name',
+  'form-field-multiple-labels',
+  'aria-input-field-name',
+  'meta-viewport',
+  'bypass',
+  'region',
+  'landmark-one-main',
+  'landmark-no-duplicate-main',
+  'page-has-heading-one',
+  'heading-order',
+  'th-has-data-cells',
+  'scope-attr-valid',
+  'autocomplete-valid'
+];
+
 async function runAxe(page, label) {
   const results = await new AxeBuilder({ page })
-    .withRules(['label', 'select-name', 'form-field-multiple-labels', 'aria-input-field-name', 'meta-viewport', 'autocomplete-valid'])
+    .withRules(AXE_RULES)
     .analyze();
   if (results.violations.length > 0) {
     console.error(`[FAIL] ${label} had ${results.violations.length} axe violation(s):`);
@@ -198,6 +215,26 @@ async function assertNonTextContrast(page, label, minRatio = 3.0) {
   return 0;
 }
 
+async function verifySkipLink(page, label) {
+  await page.keyboard.press('Tab');
+  const isSkipFocused = await page.evaluate(() => {
+    const active = document.activeElement;
+    return Boolean(active && active.matches('a.skip-link[href="#main-content"]'));
+  });
+  if (!isSkipFocused) {
+    console.error(`[FAIL] ${label}: first Tab did not focus a.skip-link[href="#main-content"]`);
+    return 1;
+  }
+  await page.keyboard.press('Enter');
+  const mainFocused = await page.evaluate(() => document.activeElement?.id === 'main-content');
+  if (!mainFocused) {
+    console.error(`[FAIL] ${label}: activating skip link did not move focus to #main-content`);
+    return 1;
+  }
+  console.log(`[PASS] ${label}: skip link focuses #main-content`);
+  return 0;
+}
+
 const STATION_AUTOCOMPLETE = {
   '#checklist-inspector-name': 'name'
 };
@@ -246,6 +283,17 @@ let totalViolations = 0;
 
 try {
   const context = await browser.newContext();
+  await context.addInitScript(() => {
+    try {
+      sessionStorage.setItem('emad_qr_authorized', 'true');
+      sessionStorage.setItem('emad_pin_auth_espresso', 'true');
+      sessionStorage.setItem('emad_pin_auth_traditional', 'true');
+      sessionStorage.setItem('emad_pin_auth_backbar', 'true');
+      sessionStorage.setItem('emad_pin_auth_1-espresso-station', 'true');
+      sessionStorage.setItem('emad_pin_auth_2-traditional-station', 'true');
+      sessionStorage.setItem('emad_pin_auth_3-backbar-station', 'true');
+    } catch {}
+  });
   const page = await context.newPage();
 
   const pagesToCheck = [
@@ -259,6 +307,34 @@ try {
   for (const route of pagesToCheck) {
     await page.goto(`${baseUrl}${route}`, { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(300);
+    // Unlock vault/lock overlays so main landmarks, headings, and skip links are audited on the active view
+    await page.evaluate(() => {
+      document.body.classList.add('vault-unlocked');
+      if (window.EmadSecurity && typeof window.EmadSecurity.hideAllOverlays === 'function') {
+        window.EmadSecurity.hideAllOverlays();
+      }
+      const dashLock = document.getElementById('dashboard-lock-overlay');
+      if (dashLock && typeof dashLock.close === 'function' && dashLock.open) {
+        dashLock.close();
+      }
+      document.querySelectorAll('dialog[open]').forEach((d) => {
+        if (typeof d.close === 'function') d.close();
+      });
+      if (document.activeElement && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+      }
+      const sel = window.getSelection();
+      if (sel) sel.removeAllRanges();
+    });
+    // Ensure focus starts at top of document before testing Tab to skip link
+    await page.waitForTimeout(400);
+    await page.evaluate(() => {
+      document.body.classList.add('vault-unlocked');
+      document.body.setAttribute('tabindex', '-1');
+      document.body.focus();
+      document.body.removeAttribute('tabindex');
+    });
+    totalViolations += await verifySkipLink(page, `Recipe: ${route}`);
     totalViolations += await runAxe(page, `Recipe: ${route}`);
     totalViolations += await assertNonTextContrast(page, `Recipe: ${route}`);
     if (STATION_ROUTES.has(route)) {
@@ -273,6 +349,12 @@ try {
   // Also test the dynamically injected security manager settings modal on espresso station
   await page.goto(`${baseUrl}/1-espresso-station/index.html`, { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(300);
+  await page.evaluate(() => {
+    document.body.classList.add('vault-unlocked');
+    if (window.EmadSecurity && typeof window.EmadSecurity.hideAllOverlays === 'function') {
+      window.EmadSecurity.hideAllOverlays();
+    }
+  });
   const modalOpened = await page.evaluate(() => {
     const modal = document.getElementById('emad-manager-modal');
     if (modal) {
