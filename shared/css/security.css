@@ -301,7 +301,7 @@ dialog.security-fullscreen-overlay::backdrop {
   height: 56px;
   border-radius: 16px;
   background: rgba(255, 255, 255, 0.04);
-  border: 1.2px solid rgba(212, 175, 55, 0.28);
+  border: 1.2px solid var(--control-border-gold, rgba(212, 175, 55, 0.65));
   color: #ffffff;
   font-family: 'Outfit', sans-serif;
   font-size: 1.45rem;
@@ -312,6 +312,14 @@ dialog.security-fullscreen-overlay::backdrop {
   cursor: pointer;
   transition: all 0.15s ease;
   -webkit-tap-highlight-color: transparent;
+}
+
+.pin-btn:focus-visible,
+.btn-security-action:focus-visible,
+.quick-station-lock-pill:focus-visible,
+.btn-quick-lock:focus-visible {
+  outline: 2px solid #d4af37;
+  outline-offset: 2px;
 }
 
 .pin-btn:hover {
@@ -493,7 +501,7 @@ dialog.security-fullscreen-overlay::backdrop {
   font-family: 'Cairo', sans-serif;
   font-weight: 700;
   background: rgba(239, 68, 68, 0.12);
-  border: 1px solid rgba(239, 68, 68, 0.4);
+  border: 1px solid var(--control-border-danger, #F87171);
   color: #ef4444;
   padding: 5px 12px;
   border-radius: 20px;
@@ -514,7 +522,7 @@ dialog.security-fullscreen-overlay::backdrop {
   width: 100%;
   box-sizing: border-box;
   background: #080a0f;
-  border: 1px solid rgba(212, 175, 55, 0.4);
+  border: 1px solid var(--control-border-gold, rgba(212, 175, 55, 0.65));
   border-radius: 10px;
   padding: 10px 14px;
   color: #ffffff;
@@ -522,12 +530,15 @@ dialog.security-fullscreen-overlay::backdrop {
   font-size: 0.86rem;
   margin-bottom: 14px;
   outline: none;
-  transition: border-color 0.2s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.checklist-inspector-input:focus {
+.checklist-inspector-input:focus,
+.checklist-inspector-input:focus-visible {
   border-color: #ffd700;
-  box-shadow: 0 0 10px rgba(255, 215, 0, 0.2);
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.45), 0 0 10px rgba(255, 215, 0, 0.2);
 }
 
 .checklist-inspector-input.input-error {

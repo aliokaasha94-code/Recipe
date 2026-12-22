@@ -163,7 +163,7 @@
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
                 <span>مسح كود QR من الكاميرا</span>
               </button>
-              <button type="button" class="btn-security-action" style="margin-top:10px; background:transparent; border:1px solid rgba(212,175,55,0.4); color:var(--gold-bright); font-size:0.78rem;" onclick="window.EmadSecurity.promptMasterOverride()">
+              <button type="button" class="btn-security-action" style="margin-top:10px; background:transparent; border:1px solid var(--control-border-gold, rgba(212,175,55,0.65)); color:var(--gold-bright); font-size:0.78rem;" onclick="window.EmadSecurity.promptMasterOverride()">
                 <span>🔑 دخول الإدارة برمز الماستر (Master PIN)</span>
               </button>
             </div>
@@ -201,7 +201,7 @@
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
                 <span>إعادة فحص الموقع الجغرافي</span>
               </button>
-              <button type="button" class="btn-security-action" style="margin-top:10px; background:transparent; border:1px solid rgba(212,175,55,0.4); color:var(--gold-bright); font-size:0.78rem;" onclick="window.EmadSecurity.promptMasterOverride()">
+              <button type="button" class="btn-security-action" style="margin-top:10px; background:transparent; border:1px solid var(--control-border-gold, rgba(212,175,55,0.65)); color:var(--gold-bright); font-size:0.78rem;" onclick="window.EmadSecurity.promptMasterOverride()">
                 <span>🔑 دخول الإدارة برمز الماستر (Master PIN)</span>
               </button>
             </div>
