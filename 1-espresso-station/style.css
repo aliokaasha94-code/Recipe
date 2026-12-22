@@ -292,7 +292,7 @@ html[dir="ltr"] .search-icon-pos {
   scroll-snap-align: start;
   white-space: nowrap;
   background: #0f121a;
-  border: 2px solid rgba(212, 175, 55, 0.38);
+  border: 2px solid var(--control-border-gold);
   color: #ffffff;
   padding: 10px 22px;
   min-height: 46px;
@@ -311,7 +311,7 @@ html[dir="ltr"] .search-icon-pos {
 }
 
 .menu-cat-pill:hover {
-  border-color: rgba(212, 175, 55, 0.5);
+  border-color: var(--gold-primary);
   background: #161a26;
 }
 
