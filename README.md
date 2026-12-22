@@ -117,6 +117,9 @@ node -e 'const c=require("crypto");const pin=process.argv[1];const s=c.randomByt
 node --test tests/security.test.mjs
 ```
 
+### 4. ملاحظات النشر على الأجهزة المشتركة (Shared-Device Kiosk / Tablet Policy)
+تستخدم حقول اسم الباريستا (`checklist-inspector-name`) السمة القياسية `autocomplete="name"` للامتثال لمعيار **WCAG 2.2 SC 1.3.5 (Identify Input Purpose)** وتمكين أدوات إمكانية الوصول. على أجهزة التابلت المشتركة داخل الفروع، يجب تعطيل تخزين الملء التلقائي (Browser Autofill & Password Saving) على مستوى ملف إدارة الأجهزة (**MDM / Kiosk Browser Profile** — مثل تعطيل `AutofillAddressEnabled` و `PasswordManagerEnabled` في سياسات Chrome/Edge أو استخدام وضع الضيف/الكشك) بدلاً من حذف سمات `autocomplete` الدلالية، وذلك لمنع عرض بيانات باريستا سابق لموظف آخر.
+
 ---
 **كافيه ومحمصة عماد أفندي** — كفر الشيخ، جمهورية مصر العربية.  
 جميع الحقوق محفوظة © 2026.
