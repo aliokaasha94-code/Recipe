@@ -56,7 +56,8 @@ const AXE_RULES = [
   'page-has-heading-one',
   'heading-order',
   'th-has-data-cells',
-  'scope-attr-valid'
+  'scope-attr-valid',
+  'autocomplete-valid'
 ];
 
 async function runAxe(page, label) {
@@ -94,6 +95,44 @@ async function verifySkipLink(page, label) {
     return 1;
   }
   console.log(`[PASS] ${label}: skip link focuses #main-content`);
+  return 0;
+}
+
+const STATION_AUTOCOMPLETE = {
+  '#checklist-inspector-name': 'name'
+};
+
+const STATION_ROUTES = new Set([
+  '/1-espresso-station/index.html',
+  '/2-traditional-station/index.html',
+  '/3-backbar-station/index.html'
+]);
+
+async function assertAutocompleteTokens(page, label, expectedMap) {
+  const failures = await page.evaluate((map) => {
+    const errs = [];
+    for (const [selector, expected] of Object.entries(map)) {
+      const el = document.querySelector(selector);
+      if (!el) {
+        errs.push(`${selector}: element not found`);
+        continue;
+      }
+      const actual = (el.getAttribute('autocomplete') || '').trim();
+      if (!actual || actual.toLowerCase() === 'off' || actual !== expected) {
+        errs.push(`${selector}: expected autocomplete="${expected}", got "${actual || '(missing)'}"`);
+      }
+    }
+    return errs;
+  }, expectedMap);
+
+  if (failures.length > 0) {
+    console.error(`[FAIL] ${label} autocomplete token check failed:`);
+    for (const f of failures) {
+      console.error(`  - ${f}`);
+    }
+    return failures.length;
+  }
+  console.log(`[PASS] ${label}: all ${Object.keys(expectedMap).length} personal-data autocomplete tokens verified`);
   return 0;
 }
 
@@ -160,6 +199,13 @@ try {
     });
     totalViolations += await verifySkipLink(page, `Recipe: ${route}`);
     totalViolations += await runAxe(page, `Recipe: ${route}`);
+    if (STATION_ROUTES.has(route)) {
+      totalViolations += await assertAutocompleteTokens(
+        page,
+        `Recipe: ${route}`,
+        STATION_AUTOCOMPLETE
+      );
+    }
   }
 
   // Also test the dynamically injected security manager settings modal on espresso station
